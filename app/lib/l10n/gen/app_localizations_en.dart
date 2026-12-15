@@ -31338,6 +31338,109 @@ class L10nEn extends L10n {
   String get speechInsecure => 'Service URL isn\'t HTTPS—won\'t send your key.';
 
   @override
+  String get voiceGuardSection => 'Voice guard';
+
+  @override
+  String get voiceGuardFooter =>
+      'Before a call takes your words, check the voice is yours (voiceprint) and not AI-synthesised. Both switches are off by default.';
+
+  @override
+  String get voiceGuardVoiceprintSwitch => 'Only my voice (voiceprint)';
+
+  @override
+  String get voiceGuardVoiceprintSwitchHint => 'Only the enrolled owner\'s voice gets into the call';
+
+  @override
+  String get voiceGuardVoiceprintNeedModel => 'Download the voiceprint model first';
+
+  @override
+  String get voiceGuardVoiceprintNotEnrolled => 'No voiceprint enrolled yet';
+
+  @override
+  String get voiceGuardVoiceprintEnrolled => 'Enrolled';
+
+  @override
+  String get voiceGuardVoiceprintRow => 'My voiceprint';
+
+  @override
+  String get voiceGuardAntiSpoofSwitch => 'Block synthetic voices (TTS)';
+
+  @override
+  String get voiceGuardAntiSpoofSwitchHint => 'Blocks AI-synthesised (TTS) speech';
+
+  @override
+  String get voiceGuardAntiSpoofNeedModel => 'Download the anti-spoof model first';
+
+  @override
+  String get voiceGuardVoiceprintModelName => 'Voiceprint model';
+
+  @override
+  String get voiceGuardVoiceprintModelPurpose =>
+      'Recognises your voice: turns this sentence into a voiceprint and compares it with the one you recorded — only your own words get into the call.';
+
+  @override
+  String get voiceGuardAntiSpoofModelName => 'Anti-spoof model';
+
+  @override
+  String get voiceGuardAntiSpoofModelPurpose =>
+      'Tells a real voice from an AI-synthesised one (TTS impersonating you).';
+
+  @override
+  String get voiceGuardModelDownload => 'Download';
+
+  @override
+  String get voiceGuardModelCancel => 'Cancel';
+
+  @override
+  String get voiceGuardModelRedownload => 'Re-download';
+
+  @override
+  String get voiceGuardModelDelete => 'Delete';
+
+  @override
+  String get voiceGuardModelAbsent => 'Not downloaded';
+
+  @override
+  String get voiceGuardModelDownloading => 'Downloading';
+
+  @override
+  String get voiceGuardModelVerifying => 'Verifying and loading';
+
+  @override
+  String get voiceGuardModelReady => 'Ready';
+
+  @override
+  String get voiceGuardModelFailed => 'Download failed';
+
+  @override
+  String get voiceGuardModelBlocked => 'Off';
+
+  @override
+  String voiceGuardModelAbsentNote(String size) {
+    return 'About $size; tap Download';
+  }
+
+  @override
+  String voiceGuardModelReadyNote(String size) {
+    return '$size used · this phone only';
+  }
+
+  @override
+  String voiceGuardModelFailedNote(String reason) {
+    return 'Download failed: $reason';
+  }
+
+  @override
+  String get voiceGuardModelBlockedNote =>
+      'The model crashed on this phone and is off (calls still work). Delete and download again to retry.';
+
+  @override
+  String get voiceGuardBlockedVoiceprint => 'Blocked: this voice isn\'t yours (voiceprint mismatch)';
+
+  @override
+  String get voiceGuardBlockedSpoof => 'Blocked: this sounds like a synthetic voice';
+
+  @override
   String starPromptTitle(int hours) {
     String _temp0 = intl.Intl.pluralLogic(
       hours,

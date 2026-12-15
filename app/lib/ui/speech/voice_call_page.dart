@@ -27,6 +27,8 @@ import '../../state/android_features.dart' show operatingSystemProvider;
 import '../../speech/call/chat_call.dart';
 import '../../speech/call/thinking_cue.dart';
 import '../../speech/call/voice_call.dart';
+import '../../speech/call/voice_guard.dart';
+import '../../speech/call/voice_guard_engine.dart';
 import '../../speech/deepseek_speech.dart';
 import '../../speech/read_aloud.dart';
 import '../../speech/speech_audio.dart';
@@ -38,6 +40,7 @@ import '../../state/app_notes.dart';
 import '../../state/hosts_state.dart' show activeHostProvider;
 import '../../state/notify_state.dart';
 import '../../state/voice_settings.dart';
+import '../../state/voice_guard_state.dart';
 import '../../state/voice_state.dart';
 import '../chat/voice/voice_bridge.dart';
 import '../companion/companion_ask.dart';
@@ -154,6 +157,7 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> with WidgetsBindi
     _call.caption,
     _call.error,
     _call.errorListening,
+    _call.blockedBy,
     _call.turns.isEmpty,
     _call.ended == CallEnd.noRecognizer && ref.read(accountProvider).signedIn,
     switch (widget.conversation) {
@@ -218,6 +222,7 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> with WidgetsBindi
       },
       keepInBackground: () async => (await callSettings.ready()).background,
       callTitle: widget.title,
+      voiceGuard: _voiceGuardCheck,
     )..addListener(_changed);
     // Changed in 通话设置 (or anywhere) during the call: from the next sentence on.
     ref.listenManual(speechVoiceSettingsProvider, (_, _) => unawaited(_settleVoice()));
@@ -265,6 +270,37 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> with WidgetsBindi
 
   int _settling = 0;
   bool _startingLive = false;
+
+  /// 人声门槛: only companion calls; off unless one of its switches is on; a
+  /// gate that cannot run lets the utterance through (fail-open).
+  Future<VoiceGuardVerdict> _voiceGuardCheck(Uint8List wav, Duration duration) async {
+    if (widget.conversation is! CompanionCallConversation) return const VoiceGuardVerdict.allow();
+    final settings = ref.read(callSettingsProvider);
+    if (!settings.voiceGuard && !settings.antiSpoof) return const VoiceGuardVerdict.allow();
+    try {
+      if (settings.voiceGuard) {
+        final template = ref.read(voiceprintTemplateProvider);
+        final path = ref.read(voiceGuardVoiceprintModelProvider).path;
+        if (template != null && path != null) {
+          final embedding = voiceGuardVoiceprintEmbedding(path, wav);
+          if (embedding != null && voiceGuardSimilarity(embedding, template) < settings.voiceprintLevel.threshold) {
+            return const VoiceGuardVerdict.block(VoiceGuardBlock.voiceprint);
+          }
+        }
+      }
+      if (settings.antiSpoof) {
+        final path = ref.read(voiceGuardAntiSpoofModelProvider).path;
+        if (path != null) {
+          final score = await voiceGuardAntiSpoofScore(path, wav);
+          // AASIST 的 bona-fide logit：越高越像真人。0 是起始阈值，待真机标定。
+          if (score != null && score < 0) return const VoiceGuardVerdict.block(VoiceGuardBlock.antiSpoof);
+        }
+      }
+    } catch (_) {
+      return const VoiceGuardVerdict.allow(); // fail-open
+    }
+    return const VoiceGuardVerdict.allow();
+  }
 
   String? get _conversationSessionId => switch (widget.conversation) {
     final ChatCallConversation chat => chat.sessionId,
@@ -742,6 +778,17 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> with WidgetsBindi
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     HeardLine(text: heard, speaking: hearing),
+                                    if (_call.blockedBy case final block?) ...[
+                                      const SizedBox(height: 12),
+                                      Text(
+                                        block == VoiceGuardBlock.voiceprint
+                                            ? l10n.voiceGuardBlockedVoiceprint
+                                            : l10n.voiceGuardBlockedSpoof,
+                                        key: const ValueKey('call-guard-blocked'),
+                                        textAlign: TextAlign.center,
+                                        style: theme.textTheme.bodyMedium?.copyWith(color: ink.warn),
+                                      ),
+                                    ],
                                     if (heard.isNotEmpty && (reply.isNotEmpty || failing != null))
                                       const SizedBox(height: 12),
                                     if (failing != null)

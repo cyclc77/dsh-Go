@@ -136,5 +136,57 @@
   "speechCallVisualRing": "Ring",
   "speechCallVisualMono": "Line",
   "speechCallVisualGlass": "Orb",
-  "speechInsecure": "Service URL isn't HTTPS—won't send your key."
+  "speechInsecure": "Service URL isn't HTTPS—won't send your key.",
+  "voiceGuardSection": "Voice guard",
+  "voiceGuardFooter": "Before a call takes your words, check the voice is yours (voiceprint) and not AI-synthesised. Both switches are off by default.",
+  "voiceGuardVoiceprintSwitch": "Only my voice (voiceprint)",
+  "voiceGuardVoiceprintSwitchHint": "Only the enrolled owner's voice gets into the call",
+  "voiceGuardVoiceprintNeedModel": "Download the voiceprint model first",
+  "voiceGuardVoiceprintNotEnrolled": "No voiceprint enrolled yet",
+  "voiceGuardVoiceprintEnrolled": "Enrolled",
+  "voiceGuardVoiceprintRow": "My voiceprint",
+  "voiceGuardAntiSpoofSwitch": "Block synthetic voices (TTS)",
+  "voiceGuardAntiSpoofSwitchHint": "Blocks AI-synthesised (TTS) speech",
+  "voiceGuardAntiSpoofNeedModel": "Download the anti-spoof model first",
+  "voiceGuardVoiceprintModelName": "Voiceprint model",
+  "voiceGuardVoiceprintModelPurpose": "Recognises your voice: turns this sentence into a voiceprint and compares it with the one you recorded — only your own words get into the call.",
+  "voiceGuardAntiSpoofModelName": "Anti-spoof model",
+  "voiceGuardAntiSpoofModelPurpose": "Tells a real voice from an AI-synthesised one (TTS impersonating you).",
+  "voiceGuardModelDownload": "Download",
+  "voiceGuardModelCancel": "Cancel",
+  "voiceGuardModelRedownload": "Re-download",
+  "voiceGuardModelDelete": "Delete",
+  "voiceGuardModelAbsent": "Not downloaded",
+  "voiceGuardModelDownloading": "Downloading",
+  "voiceGuardModelVerifying": "Verifying and loading",
+  "voiceGuardModelReady": "Ready",
+  "voiceGuardModelFailed": "Download failed",
+  "voiceGuardModelBlocked": "Off",
+  "voiceGuardModelAbsentNote": "About {size}; tap Download",
+  "@voiceGuardModelAbsentNote": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceGuardModelReadyNote": "{size} used · this phone only",
+  "@voiceGuardModelReadyNote": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceGuardModelFailedNote": "Download failed: {reason}",
+  "@voiceGuardModelFailedNote": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceGuardModelBlockedNote": "The model crashed on this phone and is off (calls still work). Delete and download again to retry.",
+  "voiceGuardBlockedVoiceprint": "Blocked: this voice isn't yours (voiceprint mismatch)",
+  "voiceGuardBlockedSpoof": "Blocked: this sounds like a synthetic voice"
 }

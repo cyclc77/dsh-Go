@@ -18282,6 +18282,58 @@
   "speechCallVisualMono": "细线",
   "speechCallVisualGlass": "光球",
   "speechInsecure": "服务地址非 HTTPS，为防泄露不会发送 Key。",
+  "voiceGuardSection": "人声门槛",
+  "voiceGuardFooter": "通话前，先确认这句话是不是你本人说的（声纹），以及是不是 AI 合成的。两个开关默认都是关的。",
+  "voiceGuardVoiceprintSwitch": "只认我的声音（声纹）",
+  "voiceGuardVoiceprintSwitchHint": "只让录过声纹的本人说的话进通话",
+  "voiceGuardVoiceprintNeedModel": "先下载「声纹模型」",
+  "voiceGuardVoiceprintNotEnrolled": "还没录入声纹",
+  "voiceGuardVoiceprintEnrolled": "已录入",
+  "voiceGuardVoiceprintRow": "我的声纹",
+  "voiceGuardAntiSpoofSwitch": "挡住合成音（TTS）",
+  "voiceGuardAntiSpoofSwitchHint": "挡住 AI 合成（TTS）的说话声",
+  "voiceGuardAntiSpoofNeedModel": "先下载「合成音检测模型」",
+  "voiceGuardVoiceprintModelName": "声纹模型",
+  "voiceGuardVoiceprintModelPurpose": "认识你的声音：把这句话算成「声纹」，和你录的声纹比一比——只有你本人说的话才进通话。",
+  "voiceGuardAntiSpoofModelName": "合成音检测模型",
+  "voiceGuardAntiSpoofModelPurpose": "判断这句话是真人嘴说的，还是 AI 合成的（TTS 冒充你的声音）。",
+  "voiceGuardModelDownload": "下载",
+  "voiceGuardModelCancel": "取消",
+  "voiceGuardModelRedownload": "重新下载",
+  "voiceGuardModelDelete": "删除",
+  "voiceGuardModelAbsent": "未下载",
+  "voiceGuardModelDownloading": "下载中",
+  "voiceGuardModelVerifying": "正在校验和加载",
+  "voiceGuardModelReady": "已就绪",
+  "voiceGuardModelFailed": "下载失败",
+  "voiceGuardModelBlocked": "已停用",
+  "voiceGuardModelAbsentNote": "约 {size}，点下载",
+  "@voiceGuardModelAbsentNote": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceGuardModelReadyNote": "已占用 {size} · 只在本机使用",
+  "@voiceGuardModelReadyNote": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceGuardModelFailedNote": "下载失败：{reason}",
+  "@voiceGuardModelFailedNote": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceGuardModelBlockedNote": "上次用这个模型时本机崩溃，已停用（不影响通话）。删除后重新下载再试。",
+  "voiceGuardBlockedVoiceprint": "已拦下：这声音不像你本人（声纹不符）",
+  "voiceGuardBlockedSpoof": "已拦下：像是 AI 合成的语音",
   "starPromptTitle": "{hours, plural, =0{本鱼已经在 DSH Go 里陪你半个小时啦⁠~} =1{本鱼已经在 DSH Go 里陪你一个小时啦⁠~} other{本鱼已经在 DSH Go 里陪你 {hours} 个小时啦⁠~}}",
   "@starPromptTitle": {
     "description": "The star prompt's first line. hours is the whole hours of use so far, rounded down; 0 is half an hour (the first ask comes after 30 minutes). The word joiner keeps the ~ on the line of the word before it.",

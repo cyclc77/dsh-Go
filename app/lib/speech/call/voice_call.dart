@@ -24,6 +24,7 @@ import '../speech_audio.dart';
 import '../speech_out.dart';
 import '../voice_cloud.dart';
 import 'turn_words.dart';
+import 'voice_guard.dart';
 
 enum CallPhase {
   /// Getting the microphone.
@@ -102,6 +103,7 @@ class VoiceCallController extends ChangeNotifier {
     this.thinkingCue,
     this.keepInBackground,
     this.callTitle,
+    this.voiceGuard,
     this.confirmAfter = const Duration(milliseconds: 1600),
     this.cueAfter = const Duration(milliseconds: 1200),
   });
@@ -128,6 +130,9 @@ class VoiceCallController extends ChangeNotifier {
 
   /// Conversation title shown in the ongoing call notification when supported.
   final String? callTitle;
+
+  /// 人声门槛: checks each utterance before it is recognized (null: no gate).
+  final VoiceGuardCheck? voiceGuard;
 
   final SpeechAudio audio;
   final CallConversation conversation;
@@ -175,6 +180,10 @@ class VoiceCallController extends ChangeNotifier {
   Object? _error;
   bool _errorListening = true;
   bool _hinted = false;
+
+  /// The gate that blocked the last utterance (null: none).
+  VoiceGuardBlock? _blockedBy;
+  VoiceGuardBlock? get blockedBy => _blockedBy;
 
   /// The person began speaking over her: she is quieter until it is known what they said.
   bool _over = false;
@@ -358,6 +367,7 @@ class VoiceCallController extends ChangeNotifier {
         notifyListeners();
       case SpeechStart(:final over):
         _live = '';
+        _blockedBy = null;
         final out = _out;
         if ((over || _phase == CallPhase.speaking) && out != null) {
           _over = true;
@@ -430,6 +440,22 @@ class VoiceCallController extends ChangeNotifier {
       }
       return;
     }
+    if (voiceGuard case final check?) {
+      VoiceGuardVerdict verdict;
+      try {
+        verdict = await check(wav, duration);
+      } catch (_) {
+        verdict = const VoiceGuardVerdict.allow(); // fail-open
+      }
+      if (_phase == CallPhase.ended || _muted) return;
+      if (!verdict.allowed) {
+        _blockedBy = verdict.blocked;
+        _error = null;
+        _set(CallPhase.listening);
+        return;
+      }
+    }
+    _blockedBy = null;
     final mine = ++_recognizing;
     _error = null;
     if (!_over) _set(CallPhase.thinking);

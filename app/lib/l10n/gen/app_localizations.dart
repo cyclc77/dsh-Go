@@ -54695,6 +54695,192 @@ abstract class L10n {
   /// **'服务地址非 HTTPS，为防泄露不会发送 Key。'**
   String get speechInsecure;
 
+  /// No description provided for @voiceGuardSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'人声门槛'**
+  String get voiceGuardSection;
+
+  /// No description provided for @voiceGuardFooter.
+  ///
+  /// In zh, this message translates to:
+  /// **'通话前，先确认这句话是不是你本人说的（声纹），以及是不是 AI 合成的。两个开关默认都是关的。'**
+  String get voiceGuardFooter;
+
+  /// No description provided for @voiceGuardVoiceprintSwitch.
+  ///
+  /// In zh, this message translates to:
+  /// **'只认我的声音（声纹）'**
+  String get voiceGuardVoiceprintSwitch;
+
+  /// No description provided for @voiceGuardVoiceprintSwitchHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'只让录过声纹的本人说的话进通话'**
+  String get voiceGuardVoiceprintSwitchHint;
+
+  /// No description provided for @voiceGuardVoiceprintNeedModel.
+  ///
+  /// In zh, this message translates to:
+  /// **'先下载「声纹模型」'**
+  String get voiceGuardVoiceprintNeedModel;
+
+  /// No description provided for @voiceGuardVoiceprintNotEnrolled.
+  ///
+  /// In zh, this message translates to:
+  /// **'还没录入声纹'**
+  String get voiceGuardVoiceprintNotEnrolled;
+
+  /// No description provided for @voiceGuardVoiceprintEnrolled.
+  ///
+  /// In zh, this message translates to:
+  /// **'已录入'**
+  String get voiceGuardVoiceprintEnrolled;
+
+  /// No description provided for @voiceGuardVoiceprintRow.
+  ///
+  /// In zh, this message translates to:
+  /// **'我的声纹'**
+  String get voiceGuardVoiceprintRow;
+
+  /// No description provided for @voiceGuardAntiSpoofSwitch.
+  ///
+  /// In zh, this message translates to:
+  /// **'挡住合成音（TTS）'**
+  String get voiceGuardAntiSpoofSwitch;
+
+  /// No description provided for @voiceGuardAntiSpoofSwitchHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'挡住 AI 合成（TTS）的说话声'**
+  String get voiceGuardAntiSpoofSwitchHint;
+
+  /// No description provided for @voiceGuardAntiSpoofNeedModel.
+  ///
+  /// In zh, this message translates to:
+  /// **'先下载「合成音检测模型」'**
+  String get voiceGuardAntiSpoofNeedModel;
+
+  /// No description provided for @voiceGuardVoiceprintModelName.
+  ///
+  /// In zh, this message translates to:
+  /// **'声纹模型'**
+  String get voiceGuardVoiceprintModelName;
+
+  /// No description provided for @voiceGuardVoiceprintModelPurpose.
+  ///
+  /// In zh, this message translates to:
+  /// **'认识你的声音：把这句话算成「声纹」，和你录的声纹比一比——只有你本人说的话才进通话。'**
+  String get voiceGuardVoiceprintModelPurpose;
+
+  /// No description provided for @voiceGuardAntiSpoofModelName.
+  ///
+  /// In zh, this message translates to:
+  /// **'合成音检测模型'**
+  String get voiceGuardAntiSpoofModelName;
+
+  /// No description provided for @voiceGuardAntiSpoofModelPurpose.
+  ///
+  /// In zh, this message translates to:
+  /// **'判断这句话是真人嘴说的，还是 AI 合成的（TTS 冒充你的声音）。'**
+  String get voiceGuardAntiSpoofModelPurpose;
+
+  /// No description provided for @voiceGuardModelDownload.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载'**
+  String get voiceGuardModelDownload;
+
+  /// No description provided for @voiceGuardModelCancel.
+  ///
+  /// In zh, this message translates to:
+  /// **'取消'**
+  String get voiceGuardModelCancel;
+
+  /// No description provided for @voiceGuardModelRedownload.
+  ///
+  /// In zh, this message translates to:
+  /// **'重新下载'**
+  String get voiceGuardModelRedownload;
+
+  /// No description provided for @voiceGuardModelDelete.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除'**
+  String get voiceGuardModelDelete;
+
+  /// No description provided for @voiceGuardModelAbsent.
+  ///
+  /// In zh, this message translates to:
+  /// **'未下载'**
+  String get voiceGuardModelAbsent;
+
+  /// No description provided for @voiceGuardModelDownloading.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载中'**
+  String get voiceGuardModelDownloading;
+
+  /// No description provided for @voiceGuardModelVerifying.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在校验和加载'**
+  String get voiceGuardModelVerifying;
+
+  /// No description provided for @voiceGuardModelReady.
+  ///
+  /// In zh, this message translates to:
+  /// **'已就绪'**
+  String get voiceGuardModelReady;
+
+  /// No description provided for @voiceGuardModelFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载失败'**
+  String get voiceGuardModelFailed;
+
+  /// No description provided for @voiceGuardModelBlocked.
+  ///
+  /// In zh, this message translates to:
+  /// **'已停用'**
+  String get voiceGuardModelBlocked;
+
+  /// No description provided for @voiceGuardModelAbsentNote.
+  ///
+  /// In zh, this message translates to:
+  /// **'约 {size}，点下载'**
+  String voiceGuardModelAbsentNote(String size);
+
+  /// No description provided for @voiceGuardModelReadyNote.
+  ///
+  /// In zh, this message translates to:
+  /// **'已占用 {size} · 只在本机使用'**
+  String voiceGuardModelReadyNote(String size);
+
+  /// No description provided for @voiceGuardModelFailedNote.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载失败：{reason}'**
+  String voiceGuardModelFailedNote(String reason);
+
+  /// No description provided for @voiceGuardModelBlockedNote.
+  ///
+  /// In zh, this message translates to:
+  /// **'上次用这个模型时本机崩溃，已停用（不影响通话）。删除后重新下载再试。'**
+  String get voiceGuardModelBlockedNote;
+
+  /// No description provided for @voiceGuardBlockedVoiceprint.
+  ///
+  /// In zh, this message translates to:
+  /// **'已拦下：这声音不像你本人（声纹不符）'**
+  String get voiceGuardBlockedVoiceprint;
+
+  /// No description provided for @voiceGuardBlockedSpoof.
+  ///
+  /// In zh, this message translates to:
+  /// **'已拦下：像是 AI 合成的语音'**
+  String get voiceGuardBlockedSpoof;
+
   /// The star prompt's first line. hours is the whole hours of use so far, rounded down; 0 is half an hour (the first ask comes after 30 minutes). The word joiner keeps the ~ on the line of the word before it.
   ///
   /// In zh, this message translates to:

@@ -29886,6 +29886,105 @@ class L10nZh extends L10n {
   String get speechInsecure => '服务地址非 HTTPS，为防泄露不会发送 Key。';
 
   @override
+  String get voiceGuardSection => '人声门槛';
+
+  @override
+  String get voiceGuardFooter => '通话前，先确认这句话是不是你本人说的（声纹），以及是不是 AI 合成的。两个开关默认都是关的。';
+
+  @override
+  String get voiceGuardVoiceprintSwitch => '只认我的声音（声纹）';
+
+  @override
+  String get voiceGuardVoiceprintSwitchHint => '只让录过声纹的本人说的话进通话';
+
+  @override
+  String get voiceGuardVoiceprintNeedModel => '先下载「声纹模型」';
+
+  @override
+  String get voiceGuardVoiceprintNotEnrolled => '还没录入声纹';
+
+  @override
+  String get voiceGuardVoiceprintEnrolled => '已录入';
+
+  @override
+  String get voiceGuardVoiceprintRow => '我的声纹';
+
+  @override
+  String get voiceGuardAntiSpoofSwitch => '挡住合成音（TTS）';
+
+  @override
+  String get voiceGuardAntiSpoofSwitchHint => '挡住 AI 合成（TTS）的说话声';
+
+  @override
+  String get voiceGuardAntiSpoofNeedModel => '先下载「合成音检测模型」';
+
+  @override
+  String get voiceGuardVoiceprintModelName => '声纹模型';
+
+  @override
+  String get voiceGuardVoiceprintModelPurpose => '认识你的声音：把这句话算成「声纹」，和你录的声纹比一比——只有你本人说的话才进通话。';
+
+  @override
+  String get voiceGuardAntiSpoofModelName => '合成音检测模型';
+
+  @override
+  String get voiceGuardAntiSpoofModelPurpose => '判断这句话是真人嘴说的，还是 AI 合成的（TTS 冒充你的声音）。';
+
+  @override
+  String get voiceGuardModelDownload => '下载';
+
+  @override
+  String get voiceGuardModelCancel => '取消';
+
+  @override
+  String get voiceGuardModelRedownload => '重新下载';
+
+  @override
+  String get voiceGuardModelDelete => '删除';
+
+  @override
+  String get voiceGuardModelAbsent => '未下载';
+
+  @override
+  String get voiceGuardModelDownloading => '下载中';
+
+  @override
+  String get voiceGuardModelVerifying => '正在校验和加载';
+
+  @override
+  String get voiceGuardModelReady => '已就绪';
+
+  @override
+  String get voiceGuardModelFailed => '下载失败';
+
+  @override
+  String get voiceGuardModelBlocked => '已停用';
+
+  @override
+  String voiceGuardModelAbsentNote(String size) {
+    return '约 $size，点下载';
+  }
+
+  @override
+  String voiceGuardModelReadyNote(String size) {
+    return '已占用 $size · 只在本机使用';
+  }
+
+  @override
+  String voiceGuardModelFailedNote(String reason) {
+    return '下载失败：$reason';
+  }
+
+  @override
+  String get voiceGuardModelBlockedNote => '上次用这个模型时本机崩溃，已停用（不影响通话）。删除后重新下载再试。';
+
+  @override
+  String get voiceGuardBlockedVoiceprint => '已拦下：这声音不像你本人（声纹不符）';
+
+  @override
+  String get voiceGuardBlockedSpoof => '已拦下：像是 AI 合成的语音';
+
+  @override
   String starPromptTitle(int hours) {
     String _temp0 = intl.Intl.pluralLogic(
       hours,

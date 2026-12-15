@@ -25,6 +25,7 @@ import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 import 'remote_speech_settings.dart';
 import 'settings_widgets.dart';
+import 'voice_guard_settings.dart';
 
 String voiceModeLabel(L10n l10n, VoiceMode mode) => switch (mode) {
   VoiceMode.auto => l10n.voiceModeAuto,
@@ -280,6 +281,7 @@ class _VoiceSettingsPageState extends ConsumerState<VoiceSettingsPage> {
             ),
           ],
         ),
+        const VoiceGuardSettingsSection(),
       ],
     );
   }

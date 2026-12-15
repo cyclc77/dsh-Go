@@ -133,6 +133,17 @@ enum CallBackdrop { sea, image, companion }
 /// Libraries.dev's voice ring (a glassy ribbon in the theme's colours) or its single grey line.
 enum CallVisual { ring, mono, glass }
 
+/// 人声门槛 · 声纹的灵敏度：每次判定时，声纹相似度要多高才算「本人」。
+enum VoiceprintLevel { loose, standard, strict }
+
+extension VoiceprintLevelThreshold on VoiceprintLevel {
+  double get threshold => switch (this) {
+    VoiceprintLevel.loose => 0.45,
+    VoiceprintLevel.standard => 0.55,
+    VoiceprintLevel.strict => 0.65,
+  };
+}
+
 class CallSettings {
   const CallSettings({
     this.bargeIn = true,
@@ -144,6 +155,9 @@ class CallSettings {
     this.visual = CallVisual.glass,
     this.pause = CallPause.normal,
     this.background = true,
+    this.voiceGuard = false,
+    this.antiSpoof = false,
+    this.voiceprintLevel = VoiceprintLevel.standard,
   });
 
   /// Speaking over her stops her (else what is said while she talks is ignored).
@@ -171,6 +185,15 @@ class CallSettings {
   /// Keep the voice call running when the app goes to the background or screen locks.
   final bool background;
 
+  /// 只认我的声音（声纹）: only the enrolled owner's voice gets through.
+  final bool voiceGuard;
+
+  /// 挡住合成音（TTS）: an AASIST model blocks synthetic voices.
+  final bool antiSpoof;
+
+  /// How close a voice must be to the enrolled voiceprint.
+  final VoiceprintLevel voiceprintLevel;
+
   CallSettings copyWith({
     bool? bargeIn,
     bool? spoken,
@@ -181,6 +204,9 @@ class CallSettings {
     CallVisual? visual,
     CallPause? pause,
     bool? background,
+    bool? voiceGuard,
+    bool? antiSpoof,
+    VoiceprintLevel? voiceprintLevel,
   }) => CallSettings(
     bargeIn: bargeIn ?? this.bargeIn,
     spoken: spoken ?? this.spoken,
@@ -191,6 +217,9 @@ class CallSettings {
     visual: visual ?? this.visual,
     pause: pause ?? this.pause,
     background: background ?? this.background,
+    voiceGuard: voiceGuard ?? this.voiceGuard,
+    antiSpoof: antiSpoof ?? this.antiSpoof,
+    voiceprintLevel: voiceprintLevel ?? this.voiceprintLevel,
   );
 }
 
@@ -220,6 +249,9 @@ class CallSettingsController extends Notifier<CallSettings> {
         visual: CallVisual.values.asNameMap()[json['visual']] ?? CallVisual.glass,
         pause: CallPause.values.asNameMap()[json['pause']] ?? CallPause.normal,
         background: json['background'] != false,
+        voiceGuard: json['voiceGuard'] == true,
+        antiSpoof: json['antiSpoof'] == true,
+        voiceprintLevel: VoiceprintLevel.values.asNameMap()[json['voiceprintLevel']] ?? VoiceprintLevel.standard,
       );
     } on Object {
       // Defaults for this run.
@@ -261,6 +293,9 @@ class CallSettingsController extends Notifier<CallSettings> {
         'visual': next.visual.name,
         'pause': next.pause.name,
         'background': next.background,
+        'voiceGuard': next.voiceGuard,
+        'antiSpoof': next.antiSpoof,
+        'voiceprintLevel': next.voiceprintLevel.name,
       }),
     );
   }
