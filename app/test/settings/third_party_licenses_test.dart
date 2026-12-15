@@ -48,7 +48,7 @@ const _expected = <String, String>{
   'Lodash': 'Copyright OpenJS Foundation and other contributors <https://openjsf.org/>',
   'Zod': 'Copyright (c) 2025 Colin McDonnell',
   'YAML (eemeli/yaml)': 'Copyright Eemeli Aro <eemeli@gmail.com>',
-  'Streaming Zipformer zh-en (sherpa-onnx)': 'csukuangfj/sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20',
+  'Streaming Zipformer zh (sherpa-onnx)': 'csukuangfj/sherpa-onnx-streaming-zipformer-zh-int8-2025-06-30',
 };
 
 const _mit = 'Permission is hereby granted, free of charge';
@@ -89,7 +89,7 @@ void main() {
       'flutter_webrtc',
       'AudioSwitch',
       'WebRTC',
-      'Streaming Zipformer zh-en (sherpa-onnx)',
+      'Streaming Zipformer zh (sherpa-onnx)',
     ];
 
     setUp(() async {

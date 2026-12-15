@@ -1,7 +1,7 @@
-// The streaming recognizer's model: sherpa-onnx's bilingual Chinese–English
-// zipformer (int8, Apache-2.0), four files fetched one by one from Hugging Face
-// (its mirror when that does not answer), each resumable and checked against its
-// pinned SHA-256 once, as it lands. About 198 MB.
+// The streaming recognizer's model: sherpa-onnx's Chinese zipformer
+// (zh-int8-2025-06-30, Apache-2.0), four files fetched one by one from Hugging
+// Face (its mirror when that does not answer), each resumable and checked
+// against its pinned SHA-256 once, as it lands. About 167 MB. Chinese only.
 
 import 'dart:async';
 import 'dart:io';
@@ -52,29 +52,29 @@ class StreamingAsrModelManifest {
   );
 }
 
-const streamingAsrDefaultBytes = 198270793;
+const streamingAsrDefaultBytes = 167360920;
 
 const streamingAsrDefaultManifest = StreamingAsrModelManifest(
   // huggingface.co, then hf-mirror.com (often the only one reachable in China).
   hosts: ['https://huggingface.co', 'https://hf-mirror.com'],
-  repository: 'csukuangfj/sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20',
-  revision: '98590b7ed6443e77b714204da2757d75e1a642f4',
+  repository: 'csukuangfj/sherpa-onnx-streaming-zipformer-zh-int8-2025-06-30',
+  revision: 'a65c41b60ff6b0a4da38b0e64eabf038861c2318',
   encoder: StreamingAsrFile(
-    'encoder-epoch-99-avg-1.int8.onnx',
-    181895032,
-    '8fa764187a261844f859d7143ebaa563af5d10adfece4c18a8f414c88cba2a9b',
+    'encoder.int8.onnx',
+    161141793,
+    '5ac51e27981bb4dab01bb9be4958453ba50c3b61c063ddda0eab23fd3671aa4f',
   ),
   decoder: StreamingAsrFile(
-    'decoder-epoch-99-avg-1.int8.onnx',
-    13091040,
-    '1a70c593d71e53f023f5f55b0b4cfff5055abb786ee3992e5f63dc2e273cc4fa',
+    'decoder.onnx',
+    5165083,
+    '06522ad63cec0fdf6809f4e1db9bb4f7d710c34582e3b35db62ac60eccafac7e',
   ),
   joiner: StreamingAsrFile(
-    'joiner-epoch-99-avg-1.int8.onnx',
-    3228404,
-    '1ed689c5ed19dbaa725d9d191bb4822b5f4855a39e1ffd28cbc1f340d25b2ee0',
+    'joiner.int8.onnx',
+    1033416,
+    'b34584dc6f561089e1d747fedebb3765f2caa72c927ef54d7ca55e5ae40a814b',
   ),
-  tokens: StreamingAsrFile('tokens.txt', 56317, 'a8e0e4ec53810e433789b54a5c0134a7eaa2ffca595a6334d54c00da858841d3'),
+  tokens: StreamingAsrFile('tokens.txt', 20628, '6193c7ea1c96d0d9a1e9652789b40d13a8a913b434a5451e93158f5a09fd6652'),
 );
 
 enum StreamingAsrDownloadPhase { downloading, verifying }

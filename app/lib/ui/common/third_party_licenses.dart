@@ -45,7 +45,7 @@ void registerThirdPartyLicenses({String? os}) {
     // has no streaming recognizer (sherpa-onnx ships Android's libraries only).
     if (!harmony) {
       yield LicenseEntryWithLineBreaks(<String>[
-        'Streaming Zipformer zh-en (sherpa-onnx)',
+        'Streaming Zipformer zh (sherpa-onnx)',
       ], await rootBundle.loadString('assets/licenses/streaming-asr-model-APACHE-2.0.txt'));
     }
   });

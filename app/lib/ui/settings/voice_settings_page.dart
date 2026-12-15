@@ -575,7 +575,7 @@ class VoiceModelCard extends ConsumerWidget {
   }
 }
 
-/// The streaming recognizer for live captions: download (about 198 MB), progress, delete.
+/// The streaming recognizer for live captions: download (about 167 MB), progress, delete.
 /// HarmonyOS's own recognizer for live captions: what its probe says now, and a
 /// retry when it was busy or failed. It never downloads or deletes anything.
 class SystemAsrCard extends ConsumerWidget {

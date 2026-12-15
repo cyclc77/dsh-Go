@@ -35,7 +35,7 @@
 - **原生通道（`dsh/voice` + `dsh/voice/events`）**：
   - `streamingPcm({source: 'call'|'dictation', pcmSession})` 开启 / `{pcmSession}` 停止；事件发 `{type: 'pcm', bytes: Uint8List(640), rate: 16000, source, pcmSession}`（48/44.1 kHz 设备回退时连续重采样为 16 kHz / 20 ms）。
   - `voicePlatformEvents` 共享单一原生订阅；默认关闭 PCM 推送，停用/静音/旧 session 退役后的排队帧直接丢弃。
-- **模型与运行时**：`sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20`（Apache-2.0，仅安装 3 个 int8 ONNX + tokens），与 App 共用单一 ORT 库。
+- **模型与运行时**：`sherpa-onnx-streaming-zipformer-zh-int8-2025-06-30`（Apache-2.0，纯中文，仅安装 3 个 int8 ONNX + tokens），与 App 共用单一 ORT 库。
 
 ## 最小验证命令
 
