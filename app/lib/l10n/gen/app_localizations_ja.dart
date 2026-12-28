@@ -10345,6 +10345,21 @@ class L10nJa extends L10n {
   String get companionScreenLiveHint => 'ずっと見守り続け、1分に何度も話すことがあります（コストも最も高くなります）';
 
   @override
+  String get companionScreenMicThreshold => 'マイクのしきい値';
+
+  @override
+  String get companionScreenMicThresholdHint => 'しきい値未満の音は拾いません；スピーカーの音が会話と誤認されたら上げてください';
+
+  @override
+  String get companionScreenMicSensitive => '敏感';
+
+  @override
+  String get companionScreenMicStandard => '標準';
+
+  @override
+  String get companionScreenMicQuiet => '漏れ防止';
+
+  @override
   String get companionScreenPerHour => '1時間あたりの最大発言回数';
 
   @override
@@ -30096,7 +30111,12 @@ class L10nJa extends L10n {
   String get voiceprintEnrollTitle => '声紋を登録';
 
   @override
-  String get voiceprintEnrollHint => '静かな場所で、1 文 3～5 秒、3～5 文を話してください。各文はタップで開始、話し終わったらもう一度タップで終了です。';
+  String get voiceprintEnrollHint =>
+      '静かな場所で、普段の口調と速さで 1 文 3～5 秒話してください。毎回違う文を使いましょう（自己紹介、日常会話、文章の朗読など）。3～5 文を録音し、各文はタップで開始、話し終わったらもう一度タップで終了です。';
+
+  @override
+  String get voiceprintEnrollGuide =>
+      'ヒント：普段電話で話すように話してください。声を低くしたり高くしたりしないでください。毎回違う内容の方が効果的です — 詩の一節、日常のひと言、質問などを試してください。';
 
   @override
   String voiceprintEnrollSpeak(int n) {
@@ -30139,6 +30159,21 @@ class L10nJa extends L10n {
 
   @override
   String get voiceprintEnrollNeedPermission => '登録にはマイクの権限が必要です';
+
+  @override
+  String get voiceGuardVoiceprintLevel => '声紋感度';
+
+  @override
+  String get voiceGuardVoiceprintLevelHint => '緩め：本人ブロック少なめ、類似音声通過あり；標準：バランス；厳格：他人ブロック多め、本人誤ブロックあり';
+
+  @override
+  String get voiceGuardVoiceprintLevelLoose => '緩め';
+
+  @override
+  String get voiceGuardVoiceprintLevelStandard => '標準';
+
+  @override
+  String get voiceGuardVoiceprintLevelStrict => '厳格';
 
   @override
   String starPromptTitle(int hours) {

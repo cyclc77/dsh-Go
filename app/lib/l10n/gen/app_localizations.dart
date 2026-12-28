@@ -19055,6 +19055,36 @@ abstract class L10n {
   /// **'一直跟着看，一分钟能说好几句，花费也最多'**
   String get companionScreenLiveHint;
 
+  /// No description provided for @companionScreenMicThreshold.
+  ///
+  /// In zh, this message translates to:
+  /// **'麦克风门槛'**
+  String get companionScreenMicThreshold;
+
+  /// No description provided for @companionScreenMicThresholdHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'低于门槛的声音不采集；外放漏音被当成你说话时调高一档'**
+  String get companionScreenMicThresholdHint;
+
+  /// No description provided for @companionScreenMicSensitive.
+  ///
+  /// In zh, this message translates to:
+  /// **'灵敏'**
+  String get companionScreenMicSensitive;
+
+  /// No description provided for @companionScreenMicStandard.
+  ///
+  /// In zh, this message translates to:
+  /// **'标准'**
+  String get companionScreenMicStandard;
+
+  /// No description provided for @companionScreenMicQuiet.
+  ///
+  /// In zh, this message translates to:
+  /// **'抗干扰'**
+  String get companionScreenMicQuiet;
+
   /// No description provided for @companionScreenPerHour.
   ///
   /// In zh, this message translates to:
@@ -54908,8 +54938,14 @@ abstract class L10n {
   /// No description provided for @voiceprintEnrollHint.
   ///
   /// In zh, this message translates to:
-  /// **'找个安静的地方，每句说 3～5 秒。录 3～5 句，每句点一下开始、说完再点一下结束。'**
+  /// **'找个安静的地方，用平时说话的语气和语速，每句说 3～5 秒。建议读不同的句子（如自我介绍、日常对话、念一段文字），不要每句都说一样的话。录 3～5 句，每句点一下开始、说完再点一下结束。'**
   String get voiceprintEnrollHint;
+
+  /// No description provided for @voiceprintEnrollGuide.
+  ///
+  /// In zh, this message translates to:
+  /// **'录入小贴士：用你平时打电话的语气说话，不要刻意压低或抬高声音。每句内容不同效果更好——可以念一句诗、说一句日常话、问一个问题。'**
+  String get voiceprintEnrollGuide;
 
   /// No description provided for @voiceprintEnrollSpeak.
   ///
@@ -54982,6 +55018,36 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'需要麦克风权限才能录入'**
   String get voiceprintEnrollNeedPermission;
+
+  /// No description provided for @voiceGuardVoiceprintLevel.
+  ///
+  /// In zh, this message translates to:
+  /// **'声纹灵敏度'**
+  String get voiceGuardVoiceprintLevel;
+
+  /// No description provided for @voiceGuardVoiceprintLevelHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'宽松：少拦本人，可能放过相似声音；标准：平衡；严格：多拦他人，可能误拦本人'**
+  String get voiceGuardVoiceprintLevelHint;
+
+  /// No description provided for @voiceGuardVoiceprintLevelLoose.
+  ///
+  /// In zh, this message translates to:
+  /// **'宽松'**
+  String get voiceGuardVoiceprintLevelLoose;
+
+  /// No description provided for @voiceGuardVoiceprintLevelStandard.
+  ///
+  /// In zh, this message translates to:
+  /// **'标准'**
+  String get voiceGuardVoiceprintLevelStandard;
+
+  /// No description provided for @voiceGuardVoiceprintLevelStrict.
+  ///
+  /// In zh, this message translates to:
+  /// **'严格'**
+  String get voiceGuardVoiceprintLevelStrict;
 
   /// The star prompt's first line. hours is the whole hours of use so far, rounded down; 0 is half an hour (the first ask comes after 30 minutes). The word joiner keeps the ~ on the line of the word before it.
   ///

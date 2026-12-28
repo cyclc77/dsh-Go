@@ -11314,6 +11314,22 @@ class L10nRu extends L10n {
       'Следит постоянно и может говорить несколько раз в минуту — расход самый высокий';
 
   @override
+  String get companionScreenMicThreshold => 'Порог микрофона';
+
+  @override
+  String get companionScreenMicThresholdHint =>
+      'Звуки ниже порога не записываются; повысьте, если звук динамика принимается за ваш голос';
+
+  @override
+  String get companionScreenMicSensitive => 'Чуткий';
+
+  @override
+  String get companionScreenMicStandard => 'Обычный';
+
+  @override
+  String get companionScreenMicQuiet => 'Без помех';
+
+  @override
   String get companionScreenPerHour => 'Максимум реплик в час';
 
   @override
@@ -32745,7 +32761,11 @@ class L10nRu extends L10n {
 
   @override
   String get voiceprintEnrollHint =>
-      'Найдите тихое место и скажите 3–5 фраз по 3–5 секунд. Нажмите, чтобы начать каждую, и нажмите снова по окончании.';
+      'Найдите тихое место и говорите обычным тоном и темпом, по 3–5 секунд на фразу. Каждый раз используйте разные фразы (представьтесь, скажите что-то повседневное, прочитайте отрывок). Запишите 3–5 фраз; нажмите, чтобы начать каждую, и нажмите снова по окончании.';
+
+  @override
+  String get voiceprintEnrollGuide =>
+      'Совет: говорите как при обычном телефонном разговоре — не занижайте и не завышайте голос намеренно. Разное содержание каждый раз работает лучше: попробуйте строку стихотворения, повседневную реплику или вопрос.';
 
   @override
   String voiceprintEnrollSpeak(int n) {
@@ -32788,6 +32808,22 @@ class L10nRu extends L10n {
 
   @override
   String get voiceprintEnrollNeedPermission => 'Для записи нужно разрешение на микрофон';
+
+  @override
+  String get voiceGuardVoiceprintLevel => 'Чувствительность голосового отпечатка';
+
+  @override
+  String get voiceGuardVoiceprintLevelHint =>
+      'Мягкий: меньше блокировок своих, может пропустить похожие голоса; Стандарт: баланс; Строгий: больше блокировок, может иногда блокировать вас';
+
+  @override
+  String get voiceGuardVoiceprintLevelLoose => 'Мягкий';
+
+  @override
+  String get voiceGuardVoiceprintLevelStandard => 'Стандарт';
+
+  @override
+  String get voiceGuardVoiceprintLevelStrict => 'Строгий';
 
   @override
   String starPromptTitle(int hours) {

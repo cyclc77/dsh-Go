@@ -55,6 +55,19 @@ class VoiceGuardSettingsSection extends ConsumerWidget {
             context,
           ).push(MaterialPageRoute<void>(builder: (_) => const VoiceprintEnrollPage())),
         ),
+        if (call.voiceGuard && voiceprint.ready)
+          SettingsSegmentTile<VoiceprintLevel>(
+            key: const ValueKey('voice-guard-voiceprint-level'),
+            title: l10n.voiceGuardVoiceprintLevel,
+            subtitle: l10n.voiceGuardVoiceprintLevelHint,
+            segments: [
+              PillSegment(VoiceprintLevel.loose, l10n.voiceGuardVoiceprintLevelLoose),
+              PillSegment(VoiceprintLevel.standard, l10n.voiceGuardVoiceprintLevelStandard),
+              PillSegment(VoiceprintLevel.strict, l10n.voiceGuardVoiceprintLevelStrict),
+            ],
+            selected: call.voiceprintLevel,
+            onChanged: (level) => unawaited(settings.edit((saved) => saved.copyWith(voiceprintLevel: level))),
+          ),
         SettingsSwitchTile(
           key: const ValueKey('voice-guard-antispoof-switch'),
           title: l10n.voiceGuardAntiSpoofSwitch,

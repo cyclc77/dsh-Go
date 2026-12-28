@@ -10327,6 +10327,21 @@ class L10nZh extends L10n {
   String get companionScreenLiveHint => '一直跟着看，一分钟能说好几句，花费也最多';
 
   @override
+  String get companionScreenMicThreshold => '麦克风门槛';
+
+  @override
+  String get companionScreenMicThresholdHint => '低于门槛的声音不采集；外放漏音被当成你说话时调高一档';
+
+  @override
+  String get companionScreenMicSensitive => '灵敏';
+
+  @override
+  String get companionScreenMicStandard => '标准';
+
+  @override
+  String get companionScreenMicQuiet => '抗干扰';
+
+  @override
   String get companionScreenPerHour => '每小时最多说几句';
 
   @override
@@ -29999,7 +30014,11 @@ class L10nZh extends L10n {
   String get voiceprintEnrollTitle => '录入声纹';
 
   @override
-  String get voiceprintEnrollHint => '找个安静的地方，每句说 3～5 秒。录 3～5 句，每句点一下开始、说完再点一下结束。';
+  String get voiceprintEnrollHint =>
+      '找个安静的地方，用平时说话的语气和语速，每句说 3～5 秒。建议读不同的句子（如自我介绍、日常对话、念一段文字），不要每句都说一样的话。录 3～5 句，每句点一下开始、说完再点一下结束。';
+
+  @override
+  String get voiceprintEnrollGuide => '录入小贴士：用你平时打电话的语气说话，不要刻意压低或抬高声音。每句内容不同效果更好——可以念一句诗、说一句日常话、问一个问题。';
 
   @override
   String voiceprintEnrollSpeak(int n) {
@@ -30042,6 +30061,21 @@ class L10nZh extends L10n {
 
   @override
   String get voiceprintEnrollNeedPermission => '需要麦克风权限才能录入';
+
+  @override
+  String get voiceGuardVoiceprintLevel => '声纹灵敏度';
+
+  @override
+  String get voiceGuardVoiceprintLevelHint => '宽松：少拦本人，可能放过相似声音；标准：平衡；严格：多拦他人，可能误拦本人';
+
+  @override
+  String get voiceGuardVoiceprintLevelLoose => '宽松';
+
+  @override
+  String get voiceGuardVoiceprintLevelStandard => '标准';
+
+  @override
+  String get voiceGuardVoiceprintLevelStrict => '严格';
 
   @override
   String starPromptTitle(int hours) {

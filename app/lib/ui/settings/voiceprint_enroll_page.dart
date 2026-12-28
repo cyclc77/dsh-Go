@@ -247,6 +247,11 @@ class _VoiceprintEnrollPageState extends ConsumerState<VoiceprintEnrollPage> {
                       ],
                     ),
                     const SizedBox(height: 12),
+                    Text(
+                      l10n.voiceprintEnrollGuide,
+                      style: theme.textTheme.bodySmall?.copyWith(color: colors.textTertiary),
+                    ),
+                    const SizedBox(height: 12),
                     FilledButton(
                       key: const ValueKey('voiceprint-enroll-mic'),
                       onPressed: !canMic

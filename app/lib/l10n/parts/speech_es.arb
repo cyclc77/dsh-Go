@@ -151,7 +151,8 @@
     }
   },
   "voiceprintEnrollTitle": "Inscribir huella de voz",
-  "voiceprintEnrollHint": "Busca un lugar silencioso y di 3–5 frases de 3–5 segundos cada una. Toca para empezar cada una y toca otra vez al terminar.",
+  "voiceprintEnrollHint": "Busca un lugar silencioso y habla con tu tono y ritmo normales, 3–5 segundos por frase. Usa frases diferentes cada vez (preséntate, di algo casual, lee un pasaje). Graba 3–5 frases; toca para empezar cada una y toca otra vez al terminar.",
+  "voiceprintEnrollGuide": "Consejo: habla como lo harías en una llamada telefónica normal — no bajes ni subas la voz deliberadamente. Contenido diferente cada vez funciona mejor: prueba un verso, un comentario casual o una pregunta.",
   "voiceprintEnrollSpeak": "Toca para decir la frase {n}",
   "@voiceprintEnrollSpeak": {
     "placeholders": {
@@ -184,5 +185,10 @@
   "voiceprintEnrollTooShort": "Demasiado corto: al menos 3 segundos cada uno",
   "voiceprintEnrollMinSamples": "Graba al menos 3 frases para guardar",
   "voiceprintEnrollNeedModel": "Descarga primero el modelo de huella de voz",
-  "voiceprintEnrollNeedPermission": "Se necesita permiso de micrófono para inscribir"
+  "voiceprintEnrollNeedPermission": "Se necesita permiso de micrófono para inscribir",
+  "voiceGuardVoiceprintLevel": "Sensibilidad de huella vocal",
+  "voiceGuardVoiceprintLevelHint": "Flexible: menos bloqueos propios, puede dejar pasar voces similares; Estándar: equilibrado; Estricto: más bloqueos, puede bloquearte a veces",
+  "voiceGuardVoiceprintLevelLoose": "Flexible",
+  "voiceGuardVoiceprintLevelStandard": "Estándar",
+  "voiceGuardVoiceprintLevelStrict": "Estricto"
 }

@@ -10838,6 +10838,22 @@ class L10nEn extends L10n {
   String get companionScreenLiveHint => 'Keeps watching and can speak several times a minute; costs the most';
 
   @override
+  String get companionScreenMicThreshold => 'Mic threshold';
+
+  @override
+  String get companionScreenMicThresholdHint =>
+      'Sounds below the threshold are ignored; raise it if speaker bleed is mistaken for your voice';
+
+  @override
+  String get companionScreenMicSensitive => 'Sensitive';
+
+  @override
+  String get companionScreenMicStandard => 'Standard';
+
+  @override
+  String get companionScreenMicQuiet => 'Bleed guard';
+
+  @override
   String get companionScreenPerHour => 'Most lines an hour';
 
   @override
@@ -31457,7 +31473,11 @@ class L10nEn extends L10n {
 
   @override
   String get voiceprintEnrollHint =>
-      'Find a quiet spot and say 3–5 sentences of 3–5 seconds each. Tap to start each one and tap again when done.';
+      'Find a quiet spot and speak in your normal tone and pace, 3–5 seconds per sentence. Use different sentences each time (e.g. introduce yourself, say something casual, read a passage). Record 3–5 sentences; tap to start each one and tap again when done.';
+
+  @override
+  String get voiceprintEnrollGuide =>
+      'Tip: speak as you normally would on a phone call — don\'t lower or raise your voice deliberately. Different content each time works better: try a line of poetry, a casual remark, or a question.';
 
   @override
   String voiceprintEnrollSpeak(int n) {
@@ -31500,6 +31520,22 @@ class L10nEn extends L10n {
 
   @override
   String get voiceprintEnrollNeedPermission => 'Microphone permission is needed to enroll';
+
+  @override
+  String get voiceGuardVoiceprintLevel => 'Voiceprint sensitivity';
+
+  @override
+  String get voiceGuardVoiceprintLevelHint =>
+      'Loose: fewer false blocks, may let similar voices through; Standard: balanced; Strict: more blocking, may block you sometimes';
+
+  @override
+  String get voiceGuardVoiceprintLevelLoose => 'Loose';
+
+  @override
+  String get voiceGuardVoiceprintLevelStandard => 'Standard';
+
+  @override
+  String get voiceGuardVoiceprintLevelStrict => 'Strict';
 
   @override
   String starPromptTitle(int hours) {
