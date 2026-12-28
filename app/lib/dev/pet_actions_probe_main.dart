@@ -121,7 +121,7 @@ class _FallbackRecorder implements VoiceBridge {
   @override
   Future<void> startRecognizer({String? language}) async => throw UnsupportedError('No system recognizer fixture');
   @override
-  Future<void> startRecorder({required int maxSeconds}) async {
+  Future<void> startRecorder({required int maxSeconds, bool communication = false}) async {
     log('fallback-recorder', {'fixture': 'one-second PCM16 WAV'});
     _limit?.cancel();
     _limit = Timer(const Duration(milliseconds: 500), () => _events.add(const VoiceLimit()));

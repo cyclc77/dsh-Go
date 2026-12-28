@@ -11,9 +11,14 @@ package io.github.ccch1mneyyy.dsh_app.phone.a11y
 import io.github.ccch1mneyyy.dsh_app.i18n.AppStrings
 import io.github.ccch1mneyyy.dsh_app.R
 import io.github.ccch1mneyyy.dsh_app.phone.background.BackgroundPreview
+import android.Manifest
 import android.accessibilityservice.AccessibilityService
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
 import android.content.SharedPreferences
 import android.content.res.ColorStateList
 import android.content.res.Configuration
@@ -138,6 +143,9 @@ internal class ControlOverlay(private val service: AccessibilityService) : UserG
     /** 「已发给 DSH：…」 for a moment after 插话, in the line's place. */
     private var steerNote: String? = null
     private var pill: OverlayCapsule? = null
+
+    /** 语音插话: the system recognizer hearing one sentence into the steer field; null when idle. */
+    private var voice: SpeechRecognizer? = null
 
     /** The background screen, shown in the capsule's place (§13); null when not showing. */
     private var screen: OverlayScreen? = null
@@ -880,6 +888,7 @@ internal class ControlOverlay(private val service: AccessibilityService) : UserG
             pause = s(R.string.overlay_pause_description), resume = s(R.string.overlay_resume_description),
             stop = s(R.string.overlay_stop_description), back = s(R.string.overlay_back_description), stopRow = s(R.string.overlay_stop_row),
             steerHint = s(R.string.overlay_steer_hint), send = s(R.string.overlay_send),
+            voice = s(R.string.overlay_voice), voiceStop = s(R.string.overlay_voice_stop),
             unlocksDescription = s(R.string.overlay_unlocked_description), review = s(R.string.overlay_unlocks_review),
             foldRow = s(R.string.overlay_fold_row), holdHint = s(R.string.overlay_hold_hint), separator = s(R.string.overlay_meta_separator),
             moveLeft = s(R.string.overlay_move_left), moveCentre = s(R.string.overlay_move_centre), moveRight = s(R.string.overlay_move_right),
@@ -900,6 +909,7 @@ internal class ControlOverlay(private val service: AccessibilityService) : UserG
             override fun unlocks() = openUnlocks()
             override fun steer() = startSteer()
             override fun send() = sendInterjection()
+            override fun voice() = toggleVoice()
             override fun inputDone() = endEditing()
         }
         // A new size (a longer line, the card) keeps the capsule on its anchor, or under the finger.
@@ -1206,10 +1216,111 @@ internal class ControlOverlay(private val service: AccessibilityService) : UserG
         scheduleFold()
     }
 
+    // ---- 语音插话 -------------------------------------------------------------------------------
+
+    /**
+     * The mic key: starts the system recognizer for one sentence (its partial text fills the
+     * steer field as it comes, its final text is sent like a typed 插话), or stops it for the
+     * result when it is already listening.
+     */
+    private fun toggleVoice() {
+        val p = pill ?: return
+        if (voice != null) {
+            runCatching { voice?.stopListening() }
+            return
+        }
+        if (stoppedNote || !fold.expanded) return
+        if (service.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            p.input.error = s(R.string.overlay_voice_permission)
+            return
+        }
+        if (!SpeechRecognizer.isRecognitionAvailable(service)) {
+            p.input.error = s(R.string.overlay_voice_unavailable)
+            return
+        }
+        val created = runCatching { SpeechRecognizer.createSpeechRecognizer(service) }.getOrNull()
+        if (created == null) {
+            p.input.error = s(R.string.overlay_voice_unavailable)
+            return
+        }
+        voice = created
+        created.setRecognitionListener(VoiceListener(created))
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+            putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, service.packageName)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, java.util.Locale.getDefault().toLanguageTag())
+        }
+        if (runCatching { created.startListening(intent) }.isFailure) {
+            stopVoice()
+            p.input.error = s(R.string.overlay_voice_unavailable)
+            return
+        }
+        p.input.error = null
+        p.setVoiceListening(true)
+        announce(s(R.string.overlay_voice_listening))
+    }
+
+    /** Ends the listener (a result, an error, typing, the card going away); the mic key dims. */
+    private fun stopVoice() {
+        val v = voice ?: return
+        voice = null
+        runCatching { v.cancel() }
+        runCatching { v.destroy() }
+        pill?.setVoiceListening(false)
+    }
+
+    /** The system recognizer's callbacks: only the current listener counts. */
+    private inner class VoiceListener(private val owner: SpeechRecognizer) : RecognitionListener {
+        private fun current() = voice === owner
+
+        override fun onReadyForSpeech(params: Bundle?) {}
+        override fun onBeginningOfSpeech() {}
+        override fun onRmsChanged(rmsdB: Float) {}
+        override fun onBufferReceived(buffer: ByteArray?) {}
+        override fun onEndOfSpeech() {}
+        override fun onEvent(eventType: Int, params: Bundle?) {}
+
+        override fun onError(error: Int) {
+            if (!current()) return
+            stopVoice()
+            val p = pill ?: return
+            p.input.error = when (error) {
+                SpeechRecognizer.ERROR_SPEECH_TIMEOUT, SpeechRecognizer.ERROR_NO_MATCH -> s(R.string.overlay_voice_heard_nothing)
+                SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> s(R.string.overlay_voice_permission)
+                else -> s(R.string.overlay_voice_unavailable)
+            }
+        }
+
+        override fun onPartialResults(partialResults: Bundle?) {
+            if (!current()) return
+            val text = voiceText(partialResults)
+            if (text.isEmpty()) return
+            val input = pill?.input ?: return
+            input.setText(text)
+            input.setSelection(input.length())
+        }
+
+        override fun onResults(results: Bundle?) {
+            if (!current()) return
+            val text = voiceText(results)
+            stopVoice()
+            if (text.isEmpty()) return
+            val p = pill ?: return
+            p.input.setText(text)
+            sendInterjection()
+        }
+    }
+
+    private fun voiceText(bundle: Bundle?): String =
+        bundle?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()?.trim().orEmpty()
+
     /** The steer field in the card: the window takes the keyboard until the text goes or is sent. */
     private fun startSteer() {
         val p = pill ?: return
         if (stoppedNote || !fold.expanded || editing || !statusOwnership.beginEditing()) return
+        stopVoice()
         editing = true
         holdFold(FoldClock.Hold.EDITING)
         p.params.flags = p.params.flags and WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE.inv()
@@ -1219,6 +1330,7 @@ internal class ControlOverlay(private val service: AccessibilityService) : UserG
     }
 
     private fun endEditing() {
+        stopVoice()
         statusOwnership.endEditing()
         val p = pill
         p?.input?.setText("")

@@ -37,6 +37,12 @@
     <string name="overlay_preview_unavailable">Vista previa en segundo plano no disponible.</string>
     <string name="overlay_control_rejected">La tarea no aceptó este control.</string>
     <string name="overlay_steer_rejected">No enviado. La tarea ya no acepta este mensaje; tu texto se conservó.</string>
+    <string name="overlay_voice">Intervenir por voz</string>
+    <string name="overlay_voice_stop">Detener la intervención por voz</string>
+    <string name="overlay_voice_listening">Escuchando…</string>
+    <string name="overlay_voice_permission">Hace falta el permiso de micrófono para DSH Go.</string>
+    <string name="overlay_voice_unavailable">El reconocimiento de voz no está disponible en este teléfono.</string>
+    <string name="overlay_voice_heard_nothing">No te he oído. Prueba otra vez.</string>
     <string name="overlay_preview_in_use">Se está previsualizando otra tarea</string>
     <string name="background_parallel_limit_invalid">Elige 1, 2 o 3 tareas en segundo plano.</string>
     <string name="background_parallel_limit_save_failed">No se pudo guardar el límite de tareas en segundo plano. Inténtalo de nuevo.</string>

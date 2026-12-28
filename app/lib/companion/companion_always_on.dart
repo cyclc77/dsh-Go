@@ -12,8 +12,11 @@ import '../state/android_features.dart' show operatingSystemProvider;
 import '../state/companion_agent_state.dart';
 import '../state/models_state.dart' show modelSelectionScopeProvider;
 import '../state/phone_state.dart' show phoneChannelProvider;
+import '../state/notify_state.dart' show callChatProvider;
+import '../state/streaming_asr_model_state.dart' show streamingAsrModelStoreProvider;
 import 'companion_agent.dart';
 import 'companion_agent_task_ui.dart';
+import 'companion_ears.dart';
 import 'companion_float.dart';
 import 'companion_host_tasks.dart';
 import 'companion_initiative.dart';
@@ -34,6 +37,11 @@ final companionAlwaysOnOwnerProvider = Provider<CompanionAlwaysOnOwner>((ref) {
   final channel = ref.read(companionResidencyProvider.notifier);
   final owner = CompanionAlwaysOnOwner(ref, agent, channel);
   ref.listen(companionResidencyProvider, (_, value) => owner.synchronize(value));
+  // 通话期间房间耳朵暂停：通话自带麦克风/ASR/TTS，耳朵再听会把她自己的回声和双路转写当听见。
+  ref.listen(callChatProvider, (_, call) {
+    owner._callActive = call != null;
+    owner._syncEarsPause();
+  });
   ref.listen(companionEffectiveVoiceProvider, (previous, value) {
     if (value?.on != true || previous?.source != value?.source) owner._hush();
   });
@@ -71,6 +79,9 @@ class CompanionAlwaysOnOwner {
     _speaker = ref.read(companionSpeakerProvider);
     _voiceEvents = _speaker.events.listen(_voiceEvent);
     _voiceStops = _speaker.stops.listen((_) => _speechStopped());
+    _ears = CompanionEars(
+      model: () async => (await ref.read(streamingAsrModelStoreProvider.future)).installed(),
+    );
     _screen = CompanionScreenObserver(
       agent: agent,
       isPresenting: () async {
@@ -78,7 +89,10 @@ class CompanionAlwaysOnOwner {
         final status = await overlay.status();
         return status.companionLineVisible || _voices.isNotEmpty || _voicePreparations.isNotEmpty;
       },
+      ears: _ears,
     );
+    _callActive = ref.read(callChatProvider) != null;
+    _syncEarsPause();
   }
   final Ref ref;
   final CompanionAgent agent;
@@ -88,7 +102,9 @@ class CompanionAlwaysOnOwner {
   late final StreamSubscription<CompanionVoiceEvent> _voiceEvents;
   late final StreamSubscription<void> _voiceStops;
   late final CompanionSpeaker _speaker;
+  late final CompanionEars _ears;
   late final CompanionScreenObserver _screen;
+  bool _callActive = false;
   CompanionScreenObserver get screen => _screen;
   ProviderSubscription<Object>? _screenRoute;
   StreamSubscription<int>? _packChanges;
@@ -184,6 +200,11 @@ class CompanionAlwaysOnOwner {
     // A model change re-routes what she sees; heard only while she can look.
     _screenRoute ??= ref.listen(modelSelectionScopeProvider, (_, _) => agent.modelRouteChanged());
     _screen.start();
+    unawaited(() async {
+      final threshold = await CompanionEars.savedMicThreshold();
+      if (_closed || generation != _generation) return;
+      await _ears.start(micThreshold: threshold);
+    }());
     _changed();
   }
 
@@ -441,6 +462,7 @@ class CompanionAlwaysOnOwner {
   void _retireLease() {
     final resident = _resident;
     _screen.stop();
+    unawaited(_ears.stop());
     _screenRoute?.close();
     _screenRoute = null;
     _hush();
@@ -479,6 +501,7 @@ class CompanionAlwaysOnOwner {
     unawaited(_voiceStops.cancel());
     _watchPhoneStops(false);
     _screen.dispose();
+    unawaited(_ears.dispose());
     _screenRoute?.close();
   }
 
@@ -559,6 +582,7 @@ class CompanionAlwaysOnOwner {
     for (final part in parts) {
       final voiceId = 'float:${_status.epoch}:${++_voiceSerial}';
       _voices[voiceId] = (bubble: bubble, chars: part.length, utterance: utterance, ambient: ambient);
+      _syncEarsPause();
       _speaker.speak(voiceId, part);
     }
   }
@@ -575,10 +599,16 @@ class CompanionAlwaysOnOwner {
         );
       case CompanionVoiceEventType.done || CompanionVoiceEventType.stopped || CompanionVoiceEventType.error:
         _voices.remove(event.id);
+        _syncEarsPause();
         unawaited(overlay.companionSpeech(id: line.bubble, chars: 0, speaking: false));
       case CompanionVoiceEventType.fallback:
         break;
     }
+  }
+
+  /// 通话中或她自己说话时暂停耳朵，避免把她的回声/通话双路当成听见。
+  void _syncEarsPause() {
+    _ears.setPausedForOwnVoice(_callActive || _voices.isNotEmpty);
   }
 
   void _hush() {
@@ -592,6 +622,7 @@ class CompanionAlwaysOnOwner {
   void _speechStopped() {
     ++_voiceGeneration;
     _voicePreparations.clear();
+    _syncEarsPause();
     final old = _voices.values.toList();
     _voices.clear();
     for (final line in old) {

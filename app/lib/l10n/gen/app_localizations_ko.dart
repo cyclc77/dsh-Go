@@ -30036,6 +30036,164 @@ class L10nKo extends L10n {
   String get speechInsecure => '서비스 URL이 HTTPS가 아니라 유출 방지를 위해 키를 전송하지 않아요.';
 
   @override
+  String get voiceGuardSection => '음성 가드';
+
+  @override
+  String get voiceGuardFooter => '통화 전에 이 말이 본인인지(성문), AI 합성이 아닌지 확인합니다. 두 스위치는 기본적으로 꺼져 있습니다.';
+
+  @override
+  String get voiceGuardVoiceprintSwitch => '내 목소리만 인정(성문)';
+
+  @override
+  String get voiceGuardVoiceprintSwitchHint => '성문을 등록한 본인의 말만 통화에 들어갑니다';
+
+  @override
+  String get voiceGuardVoiceprintNeedModel => '먼저 \'성문 모델\'을 다운로드하세요';
+
+  @override
+  String get voiceGuardVoiceprintNotEnrolled => '아직 성문을 등록하지 않았습니다';
+
+  @override
+  String get voiceGuardVoiceprintEnrolled => '등록됨';
+
+  @override
+  String get voiceGuardVoiceprintRow => '내 성문';
+
+  @override
+  String get voiceGuardAntiSpoofSwitch => '합성 음성(TTS) 차단';
+
+  @override
+  String get voiceGuardAntiSpoofSwitchHint => 'AI 합성(TTS) 목소리를 차단합니다';
+
+  @override
+  String get voiceGuardAntiSpoofNeedModel => '먼저 \'합성음 검출 모델\'을 다운로드하세요';
+
+  @override
+  String get voiceGuardVoiceprintModelName => '성문 모델';
+
+  @override
+  String get voiceGuardVoiceprintModelPurpose => '당신의 목소리를 기억합니다: 이 말을 성문으로 만들어 등록한 성문과 비교합니다 — 본인의 말만 통화에 들어갑니다.';
+
+  @override
+  String get voiceGuardAntiSpoofModelName => '합성음 검출 모델';
+
+  @override
+  String get voiceGuardAntiSpoofModelPurpose => '이 말이 사람 입에서 나온 것인지 AI 합성(TTS)인지 판별합니다.';
+
+  @override
+  String get voiceGuardModelDownload => '다운로드';
+
+  @override
+  String get voiceGuardModelCancel => '취소';
+
+  @override
+  String get voiceGuardModelRedownload => '다시 다운로드';
+
+  @override
+  String get voiceGuardModelDelete => '삭제';
+
+  @override
+  String get voiceGuardModelAbsent => '미다운로드';
+
+  @override
+  String get voiceGuardModelDownloading => '다운로드 중';
+
+  @override
+  String get voiceGuardModelVerifying => '검증 및 로드 중';
+
+  @override
+  String get voiceGuardModelReady => '준비됨';
+
+  @override
+  String get voiceGuardModelFailed => '다운로드 실패';
+
+  @override
+  String get voiceGuardModelBlocked => '중지됨';
+
+  @override
+  String voiceGuardModelAbsentNote(String size) {
+    return '약 $size, 다운로드 탭';
+  }
+
+  @override
+  String voiceGuardModelReadyNote(String size) {
+    return '$size 사용 · 이 기기에서만';
+  }
+
+  @override
+  String voiceGuardModelFailedNote(String reason) {
+    return '다운로드 실패: $reason';
+  }
+
+  @override
+  String get voiceGuardModelBlockedNote => '지난번 이 모델을 쓸 때 기기가 충돌해 중지됐습니다(통화에는 영향 없음). 삭제 후 다시 다운로드하세요.';
+
+  @override
+  String get voiceGuardBlockedVoiceprint => '차단됨: 이 목소리는 본인 같지 않습니다(성문 불일치)';
+
+  @override
+  String get voiceGuardBlockedSpoof => '차단됨: AI 합성 음성 같습니다';
+
+  @override
+  String get voiceGuardEnvModelName => '환경음 인식 모델';
+
+  @override
+  String get voiceGuardEnvModelPurpose => '주변 소리(음악, 차, 사람들, 내비게이션 음성…)를 알아내어 그녀가 당신이 어떤 환경에 있는지 알게 합니다.';
+
+  @override
+  String speechCallAmbient(String sounds) {
+    return '주변 소리: $sounds';
+  }
+
+  @override
+  String get voiceprintEnrollTitle => '성문 등록';
+
+  @override
+  String get voiceprintEnrollHint => '조용한 곳에서 한 문장 3~5초씩 3~5문장을 말하세요. 각 문장은 누르면 시작하고, 말을 마치면 다시 눌러 끝냅니다.';
+
+  @override
+  String voiceprintEnrollSpeak(int n) {
+    return '눌러서 $n번째 문장 말하기';
+  }
+
+  @override
+  String get voiceprintEnrollStop => '다 말했어요, 이 문장 끝내기';
+
+  @override
+  String voiceprintEnrollRecording(int n) {
+    return '$n번째 문장 녹음 중…';
+  }
+
+  @override
+  String voiceprintEnrollRecorded(int n) {
+    return '$n문장 녹음됨';
+  }
+
+  @override
+  String get voiceprintEnrollSave => '성문 저장';
+
+  @override
+  String get voiceprintEnrollClear => '성문 지우기';
+
+  @override
+  String get voiceprintEnrollSaved => '성문을 저장했습니다';
+
+  @override
+  String get voiceprintEnrollFailed => '잘 듣지 못했어요, 다시 말해 주세요';
+
+  @override
+  String get voiceprintEnrollTooShort => '너무 짧아요. 한 문장 3초 이상으로';
+
+  @override
+  String get voiceprintEnrollMinSamples => '저장하려면 3문장 이상 녹음하세요';
+
+  @override
+  String get voiceprintEnrollNeedModel => '먼저 \'성문 모델\'을 다운로드하세요';
+
+  @override
+  String get voiceprintEnrollNeedPermission => '등록하려면 마이크 권한이 필요합니다';
+
+  @override
   String starPromptTitle(int hours) {
     String _temp0 = intl.Intl.pluralLogic(
       hours,

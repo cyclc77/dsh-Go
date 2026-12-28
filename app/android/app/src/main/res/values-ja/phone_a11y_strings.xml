@@ -37,6 +37,12 @@
     <string name="overlay_preview_unavailable">バックグラウンドプレビューを利用できません</string>
     <string name="overlay_control_rejected">タスクはこの操作を受け付けませんでした。</string>
     <string name="overlay_steer_rejected">送信できませんでした。タスクは割り込み指示を受け付けていません（入力内容は保持されます）。</string>
+    <string name="overlay_voice">音声で割り込み</string>
+    <string name="overlay_voice_stop">音声割り込みを停止</string>
+    <string name="overlay_voice_listening">聞き取り中…</string>
+    <string name="overlay_voice_permission">DSH Go のマイク権限が必要です。</string>
+    <string name="overlay_voice_unavailable">この端末では音声認識を利用できません。</string>
+    <string name="overlay_voice_heard_nothing">聞き取れませんでした。もう一度どうぞ。</string>
     <string name="overlay_preview_in_use">別のタスクをプレビュー中です</string>
     <string name="background_parallel_limit_invalid">バックグラウンドタスク上限は 1、2、3 のいずれかを選んでください。</string>
     <string name="background_parallel_limit_save_failed">バックグラウンドタスク上限を保存できませんでした。再試行してください。</string>

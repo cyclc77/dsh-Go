@@ -68,6 +68,26 @@ const voiceGuardAntiSpoofModel = VoiceGuardModelSpec(
   ],
 );
 
+// 环境音识别: YAMNet (AudioSet, 521 classes), waveform-in ONNX exported
+// with its log-mel front end in the graph; the CSV maps class index to name.
+const voiceGuardEnvSoundModel = VoiceGuardModelSpec(
+  id: 'envSound',
+  hosts: ['https://huggingface.co', 'https://hf-mirror.com'],
+  repository: 'bragigmbh/yamnet-onnx/resolve/main',
+  files: [
+    VoiceGuardModelFile(
+      'yamnet_wave15600.onnx',
+      16061896,
+      'eeb6971b50009526c918a324b8816c83b266856830c375cb3181efbce0f727a3',
+    ),
+    VoiceGuardModelFile(
+      'yamnet_class_map.csv',
+      14096,
+      'cdf24d193e196d9e95912a2667051ae203e92a2ba09449218ccb40ef787c6df2',
+    ),
+  ],
+);
+
 enum VoiceGuardDownloadPhase { downloading, verifying }
 
 class VoiceGuardDownloadProgress {

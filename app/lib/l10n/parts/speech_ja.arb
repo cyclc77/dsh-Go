@@ -108,5 +108,81 @@
   "speechCallVisualRing": "リング",
   "speechCallVisualMono": "ライン",
   "speechCallVisualGlass": "オーブ",
-  "speechInsecure": "サービスURLがHTTPSではないため、漏えい防止のためキーを送信しません。"
+  "speechInsecure": "サービスURLがHTTPSではないため、漏えい防止のためキーを送信しません。",
+  "voiceGuardSection": "音声ガード",
+  "voiceGuardFooter": "通話の前に、このことばが本人のものか（声紋）、AI 合成でないかを確かめます。どちらのスイッチも最初はオフです。",
+  "voiceGuardVoiceprintSwitch": "自分の声だけを認める（声紋）",
+  "voiceGuardVoiceprintSwitchHint": "声紋を登録した本人のことばだけを通話に入れます",
+  "voiceGuardVoiceprintNeedModel": "先に「声紋モデル」をダウンロード",
+  "voiceGuardVoiceprintNotEnrolled": "まだ声紋を登録していません",
+  "voiceGuardVoiceprintEnrolled": "登録済み",
+  "voiceGuardVoiceprintRow": "私の声紋",
+  "voiceGuardAntiSpoofSwitch": "合成音（TTS）をブロック",
+  "voiceGuardAntiSpoofSwitchHint": "AI 合成（TTS）の声をブロックします",
+  "voiceGuardAntiSpoofNeedModel": "先に「合成音検出モデル」をダウンロード",
+  "voiceGuardVoiceprintModelName": "声紋モデル",
+  "voiceGuardVoiceprintModelPurpose": "あなたの声を覚えます：このことばを声紋にして、登録した声紋とくらべます——本人のことばだけが通話に入ります。",
+  "voiceGuardAntiSpoofModelName": "合成音検出モデル",
+  "voiceGuardAntiSpoofModelPurpose": "このことばが本人の口から出たものか、AI 合成（TTS）かを見分けます。",
+  "voiceGuardModelDownload": "ダウンロード",
+  "voiceGuardModelCancel": "キャンセル",
+  "voiceGuardModelRedownload": "再ダウンロード",
+  "voiceGuardModelDelete": "削除",
+  "voiceGuardModelAbsent": "未ダウンロード",
+  "voiceGuardModelDownloading": "ダウンロード中",
+  "voiceGuardModelVerifying": "検証と読み込み中",
+  "voiceGuardModelReady": "準備完了",
+  "voiceGuardModelFailed": "ダウンロード失敗",
+  "voiceGuardModelBlocked": "停止中",
+  "voiceGuardModelAbsentNote": "約 {size}、ダウンロードをタップ",
+  "voiceGuardModelReadyNote": "{size} 使用 · この端末のみ",
+  "voiceGuardModelFailedNote": "ダウンロード失敗：{reason}",
+  "voiceGuardModelBlockedNote": "前回このモデルを使ったとき本体がクラッシュしたため、停止中です（通話には影響しません）。削除してから再ダウンロードしてください。",
+  "voiceGuardBlockedVoiceprint": "ブロック：この声は本人のものではないようです（声紋不一致）",
+  "voiceGuardBlockedSpoof": "ブロック：AI 合成の声のようです",
+  "voiceGuardEnvModelName": "環境音認識モデル",
+  "voiceGuardEnvModelPurpose": "周りの音（音楽・車・人混み・カーナビの音声…）を聞き分けて、どんな場所にいるか彼女に伝えます。",
+  "speechCallAmbient": "周囲の音：{sounds}",
+  "@speechCallAmbient": {
+    "placeholders": {
+      "sounds": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceprintEnrollTitle": "声紋を登録",
+  "voiceprintEnrollHint": "静かな場所で、1 文 3～5 秒、3～5 文を話してください。各文はタップで開始、話し終わったらもう一度タップで終了です。",
+  "voiceprintEnrollSpeak": "タップして {n} 文目を話す",
+  "@voiceprintEnrollSpeak": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceprintEnrollStop": "話し終わった、この文を終了",
+  "voiceprintEnrollRecording": "{n} 文目を録音中…",
+  "@voiceprintEnrollRecording": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceprintEnrollRecorded": "{n} 文録音済み",
+  "@voiceprintEnrollRecorded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceprintEnrollSave": "声紋を保存",
+  "voiceprintEnrollClear": "声紋を消去",
+  "voiceprintEnrollSaved": "声紋を保存しました",
+  "voiceprintEnrollFailed": "聞き取れませんでした、もう一度話してください",
+  "voiceprintEnrollTooShort": "短すぎます。各文 3 秒以上で",
+  "voiceprintEnrollMinSamples": "保存するには 3 文以上必要です",
+  "voiceprintEnrollNeedModel": "先に「声紋モデル」をダウンロードしてください",
+  "voiceprintEnrollNeedPermission": "登録にはマイクの権限が必要です"
 }

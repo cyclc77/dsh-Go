@@ -207,8 +207,11 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> with WidgetsBindi
       // The saved ones, not the defaults shown while they load (a first call after launch).
       choices: () async {
         final saved = await callSettings.ready();
+        // 伙伴电话是「各说各的」: her voice is never ducked or stopped, but speech
+        // during it is still heard — the native gate needs bargeIn to let it in.
+        final duplex = widget.conversation is CompanionCallConversation;
         return (
-          bargeIn: saved.bargeIn,
+          bargeIn: duplex ? true : saved.bargeIn,
           speaker: saved.speaker,
           spokenHint: saved.spoken ? appNote(appL10n.speechCallHint) : null,
           pause: saved.pause,
@@ -223,6 +226,7 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> with WidgetsBindi
       keepInBackground: () async => (await callSettings.ready()).background,
       callTitle: widget.title,
       voiceGuard: _voiceGuardCheck,
+      duplex: widget.conversation is CompanionCallConversation,
     )..addListener(_changed);
     // Changed in 通话设置 (or anywhere) during the call: from the next sentence on.
     ref.listenManual(speechVoiceSettingsProvider, (_, _) => unawaited(_settleVoice()));
@@ -233,7 +237,9 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> with WidgetsBindi
     // Felt only: the call's sounds are the microphone's own, as it opens and closes (_arrived).
     Feel.haptic(Haptic.press);
     _enter.forward();
-    unawaited(_start());
+    // _start writes callChatProvider; a provider must not be modified while the
+    // widget tree is building (this initState runs inside that build).
+    unawaited(Future<void>.microtask(_start));
   }
 
   /// Live captions, once the call listens, when the streaming model is on the phone.
@@ -271,10 +277,52 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> with WidgetsBindi
   int _settling = 0;
   bool _startingLive = false;
 
+  /// 环境音识别: the short label shown in the call and put before the message
+  /// when the environment-sound model is on the phone.
+  String? _ambientLabel;
+  String? _envModel;
+  List<String>? _envNames;
+
+  /// YAMNet's top classes for [wav] → the call's visible label and the next
+  /// message's app note. Quiet failure: no model, no note, call unchanged.
+  Future<void> _hearEnvironment(Uint8List wav) async {
+    final model = ref.read(voiceGuardEnvSoundModelProvider);
+    final path = model.path;
+    if (path == null) return;
+    final tags = await voiceGuardEnvTags(path, wav);
+    if (tags == null || tags.isEmpty || !mounted) return;
+    if (_envModel != path || _envNames == null) {
+      try {
+        final csv = await File('${File(path).parent.path}/yamnet_class_map.csv').readAsString();
+        _envNames = voiceGuardEnvClassNames(csv);
+        _envModel = path;
+      } catch (_) {
+        return;
+      }
+    }
+    final names = _envNames;
+    if (names == null) return;
+    final picked = <String>[];
+    for (final tag in tags) {
+      if (tag.score < 0.3 || tag.index >= names.length) continue;
+      final name = names[tag.index];
+      if (name == 'Speech' || name == 'Conversation' || picked.contains(name)) continue;
+      picked.add(name);
+      if (picked.length == 3) break;
+    }
+    if (picked.isEmpty) return;
+    final label = appL10n.speechCallAmbient(picked.join('、'));
+    if (!mounted) return;
+    setState(() => _ambientLabel = label);
+    // 给模型看的注：环境声是手机麦克风听到的周围声音，不是对方说的话。
+    _call.setAmbient(appNote('环境声（手机麦克风听到的周围声音，不是对方说的话）：${picked.join('、')}'));
+  }
+
   /// 人声门槛: only companion calls; off unless one of its switches is on; a
   /// gate that cannot run lets the utterance through (fail-open).
   Future<VoiceGuardVerdict> _voiceGuardCheck(Uint8List wav, Duration duration) async {
     if (widget.conversation is! CompanionCallConversation) return const VoiceGuardVerdict.allow();
+    unawaited(_hearEnvironment(wav));
     final settings = ref.read(callSettingsProvider);
     if (!settings.voiceGuard && !settings.antiSpoof) return const VoiceGuardVerdict.allow();
     try {
@@ -283,8 +331,13 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> with WidgetsBindi
         final path = ref.read(voiceGuardVoiceprintModelProvider).path;
         if (template != null && path != null) {
           final embedding = voiceGuardVoiceprintEmbedding(path, wav);
-          if (embedding != null && voiceGuardSimilarity(embedding, template) < settings.voiceprintLevel.threshold) {
-            return const VoiceGuardVerdict.block(VoiceGuardBlock.voiceprint);
+          if (embedding != null) {
+            final sim = voiceGuardSimilarity(embedding, template);
+            // 真机标定：本人应高于阈值、他人/电视应低于。读 logcat 调阈值。
+            debugPrint('VoiceGuard: sim=${sim.toStringAsFixed(3)} thr=${settings.voiceprintLevel.threshold} block=${sim < settings.voiceprintLevel.threshold}');
+            if (sim < settings.voiceprintLevel.threshold) {
+              return const VoiceGuardVerdict.block(VoiceGuardBlock.voiceprint);
+            }
           }
         }
       }
@@ -787,6 +840,15 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> with WidgetsBindi
                                         key: const ValueKey('call-guard-blocked'),
                                         textAlign: TextAlign.center,
                                         style: theme.textTheme.bodyMedium?.copyWith(color: ink.warn),
+                                      ),
+                                    ],
+                                    if (_ambientLabel case final ambient?) ...[
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        ambient,
+                                        key: const ValueKey('call-ambient'),
+                                        textAlign: TextAlign.center,
+                                        style: theme.textTheme.bodySmall?.copyWith(color: ink.fg.withValues(alpha: 0.6)),
                                       ),
                                     ],
                                     if (heard.isNotEmpty && (reply.isNotEmpty || failing != null))

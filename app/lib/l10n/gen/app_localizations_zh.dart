@@ -29985,6 +29985,65 @@ class L10nZh extends L10n {
   String get voiceGuardBlockedSpoof => '已拦下：像是 AI 合成的语音';
 
   @override
+  String get voiceGuardEnvModelName => '环境音识别模型';
+
+  @override
+  String get voiceGuardEnvModelPurpose => '听出你周围的声音（音乐、车辆、人群、导航播报……），让伙伴知道你在什么环境里。';
+
+  @override
+  String speechCallAmbient(String sounds) {
+    return '环境音：$sounds';
+  }
+
+  @override
+  String get voiceprintEnrollTitle => '录入声纹';
+
+  @override
+  String get voiceprintEnrollHint => '找个安静的地方，每句说 3～5 秒。录 3～5 句，每句点一下开始、说完再点一下结束。';
+
+  @override
+  String voiceprintEnrollSpeak(int n) {
+    return '点一下，说第 $n 句';
+  }
+
+  @override
+  String get voiceprintEnrollStop => '说完了，结束这一句';
+
+  @override
+  String voiceprintEnrollRecording(int n) {
+    return '正在录第 $n 句…';
+  }
+
+  @override
+  String voiceprintEnrollRecorded(int n) {
+    return '已录 $n 句';
+  }
+
+  @override
+  String get voiceprintEnrollSave => '保存声纹';
+
+  @override
+  String get voiceprintEnrollClear => '清除声纹';
+
+  @override
+  String get voiceprintEnrollSaved => '已保存声纹';
+
+  @override
+  String get voiceprintEnrollFailed => '这一句没听清，再说一次';
+
+  @override
+  String get voiceprintEnrollTooShort => '说得太短了，每句至少 3 秒';
+
+  @override
+  String get voiceprintEnrollMinSamples => '至少录 3 句才能保存';
+
+  @override
+  String get voiceprintEnrollNeedModel => '先下载「声纹模型」再来录入';
+
+  @override
+  String get voiceprintEnrollNeedPermission => '需要麦克风权限才能录入';
+
+  @override
   String starPromptTitle(int hours) {
     String _temp0 = intl.Intl.pluralLogic(
       hours,

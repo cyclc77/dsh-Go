@@ -32626,6 +32626,170 @@ class L10nRu extends L10n {
   String get speechInsecure => 'URL сервиса не использует HTTPS — ключ не отправляется из соображений безопасности.';
 
   @override
+  String get voiceGuardSection => 'Защита голоса';
+
+  @override
+  String get voiceGuardFooter =>
+      'Перед звонком проверяется, ваши ли это слова (голосовой отпечаток) и не синтезированы ли они ИИ. Оба переключателя по умолчанию выключены.';
+
+  @override
+  String get voiceGuardVoiceprintSwitch => 'Только мой голос (голосовой отпечаток)';
+
+  @override
+  String get voiceGuardVoiceprintSwitchHint => 'В звонок попадает только голос зарегистрированного владельца';
+
+  @override
+  String get voiceGuardVoiceprintNeedModel => 'Сначала скачайте модель голосового отпечатка';
+
+  @override
+  String get voiceGuardVoiceprintNotEnrolled => 'Голосовой отпечаток ещё не записан';
+
+  @override
+  String get voiceGuardVoiceprintEnrolled => 'Записан';
+
+  @override
+  String get voiceGuardVoiceprintRow => 'Мой голосовой отпечаток';
+
+  @override
+  String get voiceGuardAntiSpoofSwitch => 'Блокировать синтетический голос (TTS)';
+
+  @override
+  String get voiceGuardAntiSpoofSwitchHint => 'Блокирует речь, синтезированную ИИ (TTS)';
+
+  @override
+  String get voiceGuardAntiSpoofNeedModel => 'Сначала скачайте модель обнаружения синтеза';
+
+  @override
+  String get voiceGuardVoiceprintModelName => 'Модель голосового отпечатка';
+
+  @override
+  String get voiceGuardVoiceprintModelPurpose =>
+      'Распознаёт ваш голос: превращает фразу в голосовой отпечаток и сравнивает с записанным — в звонок попадают только ваши слова.';
+
+  @override
+  String get voiceGuardAntiSpoofModelName => 'Модель обнаружения синтеза';
+
+  @override
+  String get voiceGuardAntiSpoofModelPurpose =>
+      'Отличает живой голос от синтезированного ИИ (TTS, имитирующего ваш голос).';
+
+  @override
+  String get voiceGuardModelDownload => 'Скачать';
+
+  @override
+  String get voiceGuardModelCancel => 'Отмена';
+
+  @override
+  String get voiceGuardModelRedownload => 'Скачать снова';
+
+  @override
+  String get voiceGuardModelDelete => 'Удалить';
+
+  @override
+  String get voiceGuardModelAbsent => 'Не скачано';
+
+  @override
+  String get voiceGuardModelDownloading => 'Скачивание';
+
+  @override
+  String get voiceGuardModelVerifying => 'Проверка и загрузка';
+
+  @override
+  String get voiceGuardModelReady => 'Готово';
+
+  @override
+  String get voiceGuardModelFailed => 'Ошибка загрузки';
+
+  @override
+  String get voiceGuardModelBlocked => 'Отключено';
+
+  @override
+  String voiceGuardModelAbsentNote(String size) {
+    return 'Около $size; нажмите «Скачать»';
+  }
+
+  @override
+  String voiceGuardModelReadyNote(String size) {
+    return 'Занято $size · только на этом телефоне';
+  }
+
+  @override
+  String voiceGuardModelFailedNote(String reason) {
+    return 'Ошибка загрузки: $reason';
+  }
+
+  @override
+  String get voiceGuardModelBlockedNote =>
+      'В прошлый раз модель вызвала сбой на этом телефоне и отключена (звонки работают). Удалите её и скачайте снова, чтобы повторить.';
+
+  @override
+  String get voiceGuardBlockedVoiceprint => 'Заблокировано: голос не похож на ваш (голосовой отпечаток не совпадает)';
+
+  @override
+  String get voiceGuardBlockedSpoof => 'Заблокировано: похоже на синтезированный ИИ голос';
+
+  @override
+  String get voiceGuardEnvModelName => 'Модель окружающих звуков';
+
+  @override
+  String get voiceGuardEnvModelPurpose =>
+      'Распознаёт, что вас окружает (музыка, транспорт, голоса, голос навигатора...), чтобы она знала, где вы находитесь.';
+
+  @override
+  String speechCallAmbient(String sounds) {
+    return 'Вокруг: $sounds';
+  }
+
+  @override
+  String get voiceprintEnrollTitle => 'Запись голосового отпечатка';
+
+  @override
+  String get voiceprintEnrollHint =>
+      'Найдите тихое место и скажите 3–5 фраз по 3–5 секунд. Нажмите, чтобы начать каждую, и нажмите снова по окончании.';
+
+  @override
+  String voiceprintEnrollSpeak(int n) {
+    return 'Нажмите, чтобы сказать фразу $n';
+  }
+
+  @override
+  String get voiceprintEnrollStop => 'Готово, закончить фразу';
+
+  @override
+  String voiceprintEnrollRecording(int n) {
+    return 'Запись фразы $n…';
+  }
+
+  @override
+  String voiceprintEnrollRecorded(int n) {
+    return 'Записано: $n';
+  }
+
+  @override
+  String get voiceprintEnrollSave => 'Сохранить отпечаток';
+
+  @override
+  String get voiceprintEnrollClear => 'Очистить отпечаток';
+
+  @override
+  String get voiceprintEnrollSaved => 'Голосовой отпечаток сохранён';
+
+  @override
+  String get voiceprintEnrollFailed => 'Не расслышал, попробуйте ещё раз';
+
+  @override
+  String get voiceprintEnrollTooShort => 'Слишком коротко — минимум 3 секунды';
+
+  @override
+  String get voiceprintEnrollMinSamples => 'Запишите хотя бы 3 фразы, чтобы сохранить';
+
+  @override
+  String get voiceprintEnrollNeedModel => 'Сначала скачайте модель голосового отпечатка';
+
+  @override
+  String get voiceprintEnrollNeedPermission => 'Для записи нужно разрешение на микрофон';
+
+  @override
   String starPromptTitle(int hours) {
     String _temp0 = intl.Intl.pluralLogic(
       hours,

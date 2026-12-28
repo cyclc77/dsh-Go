@@ -66,6 +66,33 @@ Float32List? voiceGuardSamples(Uint8List wav) {
   return samples;
 }
 
+/// Element-wise mean of the sample embeddings; the voiceprint template.
+/// Null when [samples] is empty, or when the lengths disagree (they all come
+/// from one model, so that means one is broken).
+Float32List? voiceGuardAverageEmbeddings(Iterable<Float32List> samples) {
+  var count = 0;
+  var length = 0;
+  for (final sample in samples) {
+    if (count == 0) {
+      length = sample.length;
+    } else if (sample.length != length) {
+      return null;
+    }
+    count++;
+  }
+  if (count == 0 || length == 0) return null;
+  final sum = Float32List(length);
+  for (final sample in samples) {
+    for (var i = 0; i < length; i++) {
+      sum[i] += sample[i];
+    }
+  }
+  for (var i = 0; i < length; i++) {
+    sum[i] /= count;
+  }
+  return sum;
+}
+
 /// Cosine similarity of two embeddings; 0 when either is empty or zero.
 double voiceGuardSimilarity(Float32List a, Float32List b) {
   if (a.isEmpty || a.length != b.length) return 0;

@@ -133,6 +133,10 @@ final voiceGuardAntiSpoofModelProvider = NotifierProvider<VoiceGuardModelControl
   () => VoiceGuardModelController(voiceGuardAntiSpoofModel),
 );
 
+final voiceGuardEnvSoundModelProvider = NotifierProvider<VoiceGuardModelController, VoiceGuardModelState>(
+  () => VoiceGuardModelController(voiceGuardEnvSoundModel),
+);
+
 /// The enrolled voiceprint template: the average embedding. Stored as base64
 /// float32 in SharedPreferences — this phone only, never uploaded.
 class VoiceprintTemplateController extends Notifier<Float32List?> {

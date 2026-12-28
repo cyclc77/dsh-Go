@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:dsh_app/companion/companion_call.dart';
 import 'package:dsh_app/companion/companion_voice_source.dart';
 import 'package:dsh_app/speech/deepseek_speech.dart';
 import 'package:dsh_app/speech/speech_audio.dart';
@@ -20,6 +21,7 @@ import 'package:dsh_app/ui/speech/call/call_visuals.dart';
 import 'package:dsh_app/voice/streaming_asr.dart';
 import 'package:dsh_app/voice/streaming_pcm.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -87,6 +89,65 @@ void main() {
     }
     return (audio, conversation);
   }
+
+  testWidgets('her room call with a bound session starts instead of failing in initState', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    // The bound session makes the app look at the conversation: those probes
+    // reach platform channels the test binding has no plugin for.
+    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    const probes = ['dev.fluttercommunity.plus/connectivity_status', 'dsh/runtime/events'];
+    for (final name in probes) {
+      messenger.setMockMethodCallHandler(MethodChannel(name), (call) async => null);
+    }
+    addTearDown(() {
+      for (final name in probes) {
+        messenger.setMockMethodCallHandler(MethodChannel(name), null);
+      }
+    });
+    final audio = FakeAudio();
+    final conversation = CompanionCallConversation(
+      (_) async => true,
+      () async {},
+      session: () => 'companion-session',
+    );
+    await tester.pumpWidget(
+      testApp(
+        Navigator(
+          onGenerateRoute: (_) => MaterialPageRoute<void>(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: TextButton(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (context) => VoiceCallPage(title: 'Companion', conversation: conversation),
+                    ),
+                  ),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+        overrides: [
+          speechAudioProvider.overrideWithValue(audio),
+          callRecognizerProvider.overrideWithValue(() async => FakeCloud('你好')),
+          voiceBridgeProvider.overrideWithValue(FakeVoiceBridge()),
+          deepSeekSpeechProvider.overrideWithValue(() async => FakeDeepSeek()),
+        ],
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    for (var i = 0; i < 25; i++) {
+      await tester.pump(const Duration(milliseconds: 60));
+      if (i % 5 == 0) await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+    }
+    expect(audio.calls, contains('callStart:bargeIn=true'));
+    expect(find.text('在听'), findsOneWidget);
+  });
 
   testWidgets('a turn on the page: heard, sent, the reply arriving; hang up closes it', (tester) async {
     final (audio, conversation) = await pumpCall(tester);

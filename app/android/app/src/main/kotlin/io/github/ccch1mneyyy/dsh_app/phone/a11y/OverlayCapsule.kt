@@ -9,6 +9,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Outline
 import android.graphics.Paint
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -99,6 +100,8 @@ internal class OverlayCapsule(
         val fold: String, val expand: String, val collapse: String,
         val pause: String, val resume: String, val stop: String, val back: String, val stopRow: String,
         val steerHint: String, val send: String,
+        /** 语音插话: the mic key's screen-reader name, idle and while listening. */
+        val voice: String, val voiceStop: String,
         val unlocksDescription: String, val review: String,
         val foldRow: String, val holdHint: String, val separator: String,
         val moveLeft: String, val moveCentre: String, val moveRight: String,
@@ -131,6 +134,7 @@ internal class OverlayCapsule(
         fun unlocks()
         fun steer()
         fun send()
+        fun voice()
         fun inputDone()
     }
 
@@ -367,12 +371,29 @@ internal class OverlayCapsule(
         setOnClickListener { actions.send() }
     }
 
-    /** Taps on the field before typing starts go to [Actions.steer], not the text. */
+    /** 语音插话: the mic key beside 插话, idle faint and lit while the recognizer listens. */
+    private val voice = RoundKey(ctx, 32, 16).apply {
+        setGlyph(Glyph.MIC, animated = false)
+        setRipple(c.ripple)
+        ink = c.faint
+        contentDescription = strings.voice
+        setOnClickListener { actions.voice() }
+    }
+
+    /** The mic key's bounds in [steer]'s coordinates: a tap there before typing must reach it. */
+    private val voiceHit = Rect()
+
+    /** Taps on the field before typing starts go to [Actions.steer], not the text — the mic key excepted. */
     var editing = false
         private set
 
     private val steer = object : LinearLayout(ctx) {
-        override fun onInterceptTouchEvent(ev: MotionEvent): Boolean = !editing
+        override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
+            if (editing) return false
+            voice.getHitRect(voiceHit)
+            return !voiceHit.contains(ev.x.toInt(), ev.y.toInt())
+        }
+
         override fun onTouchEvent(ev: MotionEvent): Boolean {
             if (!editing && ev.actionMasked == MotionEvent.ACTION_UP) actions.steer()
             return !editing || super.onTouchEvent(ev)
@@ -384,6 +405,7 @@ internal class OverlayCapsule(
         background = GradientDrawable().apply { cornerRadius = ctx.dpf(22f); setColor(c.field) }
         setPadding(0, 0, ctx.dp(6), 0)
         addView(input, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        addView(voice, LinearLayout.LayoutParams(ctx.dp(40), ctx.dp(40)))
         addView(send, LinearLayout.LayoutParams(ctx.dp(40), ctx.dp(40)))
     }
 
@@ -1016,6 +1038,13 @@ internal class OverlayCapsule(
         send.disc = if (has) c.accent else Color.TRANSPARENT
         send.ink = if (has) c.onAccent else c.faint
         send.isEnabled = has
+    }
+
+    /** 语音插话 listening: the mic key lights up while the recognizer hears the person. */
+    fun setVoiceListening(on: Boolean) {
+        voice.disc = if (on) c.accent else Color.TRANSPARENT
+        voice.ink = if (on) c.onAccent else c.faint
+        voice.contentDescription = if (on) strings.voiceStop else strings.voice
     }
 
     init {

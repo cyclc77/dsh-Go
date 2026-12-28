@@ -21,6 +21,7 @@ import '../../companion/companion_adapt.dart';
 import '../../companion/companion_agent.dart';
 import '../../companion/companion_agent_task_ui.dart';
 import '../../companion/companion_always_on.dart' show companionAlwaysOnOwnerProvider;
+import '../../companion/companion_ears.dart';
 import '../../companion/companion_float.dart' show companionPackNameProvider;
 import '../../feel/feel.dart';
 import '../../state/companion_agent_state.dart';
@@ -629,7 +630,13 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
       mapHandoff: _mapHandoff,
     );
     _agent.addListener(_onAgentChanged);
-    if (_attachment.replyId != null) _onAgentChanged();
+    // _onAgentChanged reads context.l10n (the home widget text): an inherited
+    // lookup is not allowed while this initState's build is still open.
+    if (_attachment.replyId != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _onAgentChanged();
+      });
+    }
     ref.listenManual(companionEffectiveVoiceProvider, (_, settings) {
       if (settings != null) unawaited(_prepareVoice(settings));
     }, fireImmediately: true);
@@ -4028,6 +4035,26 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
                             selected: frequency,
                             onChanged: (value) => send(screen.configure(frequency: value)),
                           ),
+                          // 耳朵的麦克风门槛：三档 dBFS，即时生效并持久化。
+                          if (screen.ears case final ears?)
+                            ValueListenableBuilder<double>(
+                              valueListenable: ears.threshold,
+                              builder: (context, threshold, _) => SettingsSegmentTile<double>(
+                                tinted: false,
+                                title: l10n.companionScreenMicThreshold,
+                                subtitle: l10n.companionScreenMicThresholdHint,
+                                segments: [
+                                  PillSegment(-55, l10n.companionScreenMicSensitive),
+                                  PillSegment(-45, l10n.companionScreenMicStandard),
+                                  PillSegment(-35, l10n.companionScreenMicQuiet),
+                                ],
+                                selected: threshold,
+                                onChanged: (value) {
+                                  unawaited(CompanionEars.saveMicThreshold(value));
+                                  unawaited(ears.setMicThreshold(value));
+                                },
+                              ),
+                            ),
                           SettingsSegmentTile<int>(
                             tinted: false,
                             title: l10n.companionScreenPerHour,

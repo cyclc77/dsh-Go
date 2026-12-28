@@ -37,6 +37,12 @@
     <string name="overlay_preview_unavailable">백그라운드 미리보기를 사용할 수 없습니다.</string>
     <string name="overlay_control_rejected">작업이 이 제어를 수락하지 않았습니다.</string>
     <string name="overlay_steer_rejected">전송되지 않았습니다. 작업이 더 이상 이 메시지를 받지 않으며 입력한 텍스트는 유지됩니다.</string>
+    <string name="overlay_voice">음성으로 끼어들기</string>
+    <string name="overlay_voice_stop">음성 끼어들기 중지</string>
+    <string name="overlay_voice_listening">듣는 중…</string>
+    <string name="overlay_voice_permission">DSH Go의 마이크 권한이 필요합니다.</string>
+    <string name="overlay_voice_unavailable">이 기기에서는 음성 인식을 사용할 수 없습니다.</string>
+    <string name="overlay_voice_heard_nothing">잘 듣지 못했습니다. 다시 말해 주세요.</string>
     <string name="overlay_preview_in_use">다른 작업을 미리보는 중입니다</string>
     <string name="background_parallel_limit_invalid">백그라운드 작업 수는 1, 2, 3 중에서 선택하세요.</string>
     <string name="background_parallel_limit_save_failed">백그라운드 작업 한도를 저장할 수 없습니다. 다시 시도하세요.</string>

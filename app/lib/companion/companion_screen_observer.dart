@@ -7,13 +7,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import 'companion_agent.dart';
+import 'companion_ears.dart';
 import 'companion_screen_pace.dart';
 
 /// The resident owner holds one instance beside its existing CompanionAgent.
 /// Native state is the settings/pause authority. This object owns no Agent,
 /// engine, user transcript, long-term memory, or phone-action tool bindings.
 class CompanionScreenObserver {
-  CompanionScreenObserver({required this.agent, this.isPresenting}) {
+  CompanionScreenObserver({required this.agent, this.isPresenting, this.ears}) {
     _userCallback = _userSaid;
     agent.onScreenUserText = _userCallback;
     _costCallback = _recordCost;
@@ -29,6 +30,9 @@ class CompanionScreenObserver {
   final CompanionAgent agent;
   // The resident owner supplies fresh bubble and voice occupancy.
   final Future<bool> Function()? isPresenting;
+
+  /// 伙伴的耳朵（可选）：最近听见的手机内录台词与对方说的话。
+  final CompanionEars? ears;
   static const _channel = MethodChannel('dsh/phone');
   static const _events = EventChannel('dsh/companion_screen/state');
   final state = ValueNotifier<Map<String, Object?>>(const {'enabled': false});
@@ -725,6 +729,13 @@ class CompanionScreenObserver {
         'text': sample['text'],
         'element_texts': sample['element_texts'],
       };
+      final ear = ears;
+      if (ear != null) {
+        if (ear.transcript.isNotEmpty) context['audio_transcript'] = ear.transcript;
+        context['audio_status'] = ear.status;
+        context['audio_dropped'] = ear.dropped;
+        context['audio_music'] = ear.music;
+      }
       // Re-sample the tree on every due tick. Only the paid classification
       // waits, and only while its visible input is unchanged.
       late final String? textDigest = sample['capture_method'] == 'tree' && sample['image'] == null

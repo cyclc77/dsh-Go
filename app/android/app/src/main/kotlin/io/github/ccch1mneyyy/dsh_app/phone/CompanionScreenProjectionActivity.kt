@@ -17,7 +17,10 @@ class CompanionScreenProjectionActivity : Activity() {
         super.onCreate(savedInstanceState)
         generation = intent.getLongExtra("generation", Long.MIN_VALUE)
         requested = savedInstanceState?.getBoolean("requested") == true
-        if (!CompanionScreenBridge.captureAllowed(this, generation)) { finish(); return }
+        if (!CompanionScreenBridge.captureAllowed(this, generation)) {
+            finish()
+            return
+        }
         if (requested) return
         requested = true
         try {

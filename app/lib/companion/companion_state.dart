@@ -136,6 +136,14 @@ class CompanionSessions extends Notifier<Map<String, CompanionBinding>> {
   late final screenOrigins = ref.read(companionScreenOriginsProvider);
   Future<void>? _loaded;
 
+  /// Publishes a new binding map and tells the filter (and through it the
+  /// drawer's session list) that what is "hers" changed. The filter reads the
+  /// bindings without watching them, so without this it would keep the old set.
+  void _publish(Map<String, CompanionBinding> next) {
+    state = next;
+    if (ref.mounted) ref.invalidate(companionSessionFilterProvider);
+  }
+
   // The bundled role uses a plain Host key. Other roles have a quoted Host
   // key and an independently quoted source key so punctuation is unambiguous.
   String? _screenHostForRole(String key, String? sourceKey) {
@@ -214,10 +222,10 @@ class CompanionSessions extends Notifier<Map<String, CompanionBinding>> {
       if (ref.mounted && epoch == _bindingsEpoch) screenOrigins.attach(prefs);
       final raw = prefs.getString(_sessionsKey);
       if (raw != null && ref.mounted && epoch == _bindingsEpoch) {
-        state = {
+        _publish({
           for (final MapEntry(:key, :value) in (jsonDecode(raw) as Map<String, Object?>).entries)
             key: CompanionBinding.fromJson(value! as Map<String, Object?>),
-        };
+        });
       }
     } on Object {
       // Unreadable: she starts a new conversation.
@@ -391,9 +399,9 @@ class CompanionSessions extends Notifier<Map<String, CompanionBinding>> {
       final next = changedRoom ? _retireScreenBinding(key, sourceKey) : {...state};
       final updated = {...next, key: binding};
       onPublished?.call(binding.earlierPhoneScreenIds);
-      state = updated;
+      _publish(updated);
       void restore() {
-        if (owner.mounted && identical(state, updated)) state = before;
+        if (owner.mounted && identical(state, updated)) _publish(before);
       }
       final bool saved;
       try {
@@ -487,7 +495,7 @@ class CompanionSessions extends Notifier<Map<String, CompanionBinding>> {
         final next = changedRoom ? _retireScreenBinding(key, sourceKey) : {...state};
         if (!changedRoom && prior?.hadSharedScreenRoom == true) binding = binding._markSharedScreenRoom();
         onPublished?.call(binding.earlierPhoneScreenIds);
-        state = {...next, key: binding};
+        _publish({...next, key: binding});
         final saved = await _save(current);
         checkCurrent();
         // Starting over must not claim a room the next cold start will not
@@ -649,10 +657,10 @@ class CompanionSessions extends Notifier<Map<String, CompanionBinding>> {
             old.model?.reasoningEffort == model.reasoningEffort) {
       return;
     }
-    state = {...state, key: CompanionBinding(id, model: model,
+    _publish({...state, key: CompanionBinding(id, model: model,
       memoryArchiveId: old.memoryArchiveId, memoryControlRevision: old.memoryControlRevision,
       memoryHistoryAfterSeq: old.memoryHistoryAfterSeq, phoneScreenAfterSeq: old.phoneScreenAfterSeq, earlierPhoneScreenIds: old.earlierPhoneScreenIds,
-      hadSharedScreenRoom: old.hadSharedScreenRoom)};
+      hadSharedScreenRoom: old.hadSharedScreenRoom)});
     try {
       await _save();
     } on DshClosedException {
@@ -679,11 +687,11 @@ class CompanionSessions extends Notifier<Map<String, CompanionBinding>> {
     final before = state;
     final old = before[key];
     final cleared = _retireScreenBinding(key, sourceKey);
-    state = cleared;
+    _publish(cleared);
     // Nothing moved: this visit keeps the room a cold start would find. Every
     // binding write publishes a new map, so a later one since then stands.
     void restore() {
-      if (old != null && ref.mounted && identical(state, cleared)) state = before;
+      if (old != null && ref.mounted && identical(state, cleared)) _publish(before);
     }
     final bool saved;
     try {
@@ -702,7 +710,7 @@ class CompanionSessions extends Notifier<Map<String, CompanionBinding>> {
   Future<void> forgetAll() async {
     _ownershipEpoch++;
     _bindingsEpoch++;
-    state = const {};
+    _publish(const {});
     await _save();
   }
 }
@@ -717,8 +725,13 @@ final companionCharacterChatIdProvider = Provider.family<String?, String?>(
 
 /// Whether a conversation is the companion's: it lives in her room, not the
 /// chat drawer, and her replies aren't "task finished" alerts.
+///
+/// Reads the bindings without subscribing to them: [sessionsProvider] listens
+/// to this filter, and the bindings themselves read [sessionsProvider] when
+/// they create a room. Watching here would close that cycle and a session
+/// could never be created. Binding changes invalidate this provider instead.
 final companionSessionFilterProvider = Provider<bool Function(HostRef host, String sessionId)>((ref) {
-  final bindings = ref.watch(companionSessionsProvider);
+  final bindings = ref.read(companionSessionsProvider);
   return (host, sessionId) => bindings.entries.any(
     (entry) => entry.value.sessionId == sessionId &&
         (entry.key == _hostKey(host) || entry.key.startsWith(_characterPrefix(host))),

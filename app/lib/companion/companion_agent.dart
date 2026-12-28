@@ -24,6 +24,7 @@ import '../state/agent_settings_state.dart' show agentHostDefaultsProvider, read
 import '../state/android_features.dart';
 import '../state/hosts_state.dart';
 import '../state/models_state.dart';
+import '../state/app_notes.dart';
 import '../state/read_list_identity.dart';
 import '../state/run_pulse.dart' show estimateTokens;
 import '../state/sessions_state.dart' show localWorkspaceDir;
@@ -37,6 +38,7 @@ import 'companion_agent_task_tools.dart';
 import 'companion_agent_task_ui.dart';
 import 'companion_agent_tools.dart';
 import 'companion_context.dart';
+import 'companion_ears.dart';
 import 'companion_elapsed_clock.dart';
 import 'companion_session_tools.dart';
 import 'companion_hive.dart';

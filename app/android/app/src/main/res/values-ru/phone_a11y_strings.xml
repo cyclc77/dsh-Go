@@ -37,6 +37,12 @@
     <string name="overlay_preview_unavailable">Фоновый предпросмотр недоступен.</string>
     <string name="overlay_control_rejected">Задача не приняла эту команду.</string>
     <string name="overlay_steer_rejected">Не отправлено. Задача больше не принимает сообщения; ваш текст сохранён.</string>
+    <string name="overlay_voice">Голосовая подсказка</string>
+    <string name="overlay_voice_stop">Остановить голосовую подсказку</string>
+    <string name="overlay_voice_listening">Слушаю…</string>
+    <string name="overlay_voice_permission">Нужно разрешение на микрофон для DSH Go.</string>
+    <string name="overlay_voice_unavailable">Распознавание речи на этом телефоне недоступно.</string>
+    <string name="overlay_voice_heard_nothing">Не расслышал. Попробуйте ещё раз.</string>
     <string name="overlay_preview_in_use">Идёт предпросмотр другой задачи</string>
     <string name="background_parallel_limit_invalid">Выберите 1, 2 или 3 фоновые задачи.</string>
     <string name="background_parallel_limit_save_failed">Не удалось сохранить лимит фоновых задач. Попробуйте ещё раз.</string>

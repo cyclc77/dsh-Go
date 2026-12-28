@@ -61,8 +61,8 @@ class _Bridge extends FakeVoiceBridge {
   }
 
   @override
-  Future<void> startRecorder({required int maxSeconds}) async {
-    await super.startRecorder(maxSeconds: maxSeconds);
+  Future<void> startRecorder({required int maxSeconds, bool communication = false}) async {
+    await super.startRecorder(maxSeconds: maxSeconds, communication: communication);
     if (recorderError case final error?) throw error;
   }
 }

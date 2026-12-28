@@ -11,6 +11,7 @@ import '../../speech/speech_settings.dart';
 import '../../state/voice_guard_state.dart';
 import '../theme/theme.dart';
 import 'settings_widgets.dart';
+import 'voiceprint_enroll_page.dart';
 
 String _guardSize(int bytes) => bytes >= 1000000
     ? '${(bytes / 1000000).toStringAsFixed(1)} MB'
@@ -26,6 +27,7 @@ class VoiceGuardSettingsSection extends ConsumerWidget {
     final settings = ref.read(callSettingsProvider.notifier);
     final voiceprint = ref.watch(voiceGuardVoiceprintModelProvider);
     final antiSpoof = ref.watch(voiceGuardAntiSpoofModelProvider);
+    final envSound = ref.watch(voiceGuardEnvSoundModelProvider);
     final template = ref.watch(voiceprintTemplateProvider);
 
     return SettingsSection(
@@ -49,6 +51,9 @@ class VoiceGuardSettingsSection extends ConsumerWidget {
           key: const ValueKey('voice-guard-voiceprint-row'),
           title: l10n.voiceGuardVoiceprintRow,
           value: Text(template == null ? l10n.voiceGuardVoiceprintNotEnrolled : l10n.voiceGuardVoiceprintEnrolled),
+          onTap: () => Navigator.of(
+            context,
+          ).push(MaterialPageRoute<void>(builder: (_) => const VoiceprintEnrollPage())),
         ),
         SettingsSwitchTile(
           key: const ValueKey('voice-guard-antispoof-switch'),
@@ -76,6 +81,15 @@ class VoiceGuardSettingsSection extends ConsumerWidget {
           onDownload: () => unawaited(ref.read(voiceGuardAntiSpoofModelProvider.notifier).download()),
           onCancel: () => unawaited(ref.read(voiceGuardAntiSpoofModelProvider.notifier).cancel()),
           onDelete: () => unawaited(ref.read(voiceGuardAntiSpoofModelProvider.notifier).delete()),
+        ),
+        _VoiceGuardModelCard(
+          key: const ValueKey('voice-guard-env-model'),
+          name: l10n.voiceGuardEnvModelName,
+          purpose: l10n.voiceGuardEnvModelPurpose,
+          state: envSound,
+          onDownload: () => unawaited(ref.read(voiceGuardEnvSoundModelProvider.notifier).download()),
+          onCancel: () => unawaited(ref.read(voiceGuardEnvSoundModelProvider.notifier).cancel()),
+          onDelete: () => unawaited(ref.read(voiceGuardEnvSoundModelProvider.notifier).delete()),
         ),
       ],
     );

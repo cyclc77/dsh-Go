@@ -40,6 +40,12 @@
     <string name="overlay_preview_unavailable">暂时无法预览后台屏</string>
     <string name="overlay_control_rejected">任务未接受这次操作。</string>
     <string name="overlay_steer_rejected">未发送。任务已不能接受这条插话，文字已保留。</string>
+    <string name="overlay_voice">语音插话</string>
+    <string name="overlay_voice_stop">停止语音插话</string>
+    <string name="overlay_voice_listening">正在听…</string>
+    <string name="overlay_voice_permission">需要 DSH Go 的麦克风权限。</string>
+    <string name="overlay_voice_unavailable">这台手机没有可用的语音识别。</string>
+    <string name="overlay_voice_heard_nothing">没听清，再说一次。</string>
     <string name="overlay_preview_in_use">正在预览另一任务</string>
     <string name="background_parallel_limit_invalid">后台任务上限须为 1、2 或 3。</string>
     <string name="background_parallel_limit_save_failed">后台任务上限保存失败，请重试。</string>

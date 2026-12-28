@@ -104,6 +104,7 @@ class VoiceCallController extends ChangeNotifier {
     this.keepInBackground,
     this.callTitle,
     this.voiceGuard,
+    this.duplex = false,
     this.confirmAfter = const Duration(milliseconds: 1600),
     this.cueAfter = const Duration(milliseconds: 1200),
   });
@@ -133,6 +134,10 @@ class VoiceCallController extends ChangeNotifier {
 
   /// 人声门槛: checks each utterance before it is recognized (null: no gate).
   final VoiceGuardCheck? voiceGuard;
+
+  /// 各说各的: while she speaks the person's words are still heard and kept
+  /// for the next turn — they do not duck or stop her reply (no barge-in).
+  final bool duplex;
 
   final SpeechAudio audio;
   final CallConversation conversation;
@@ -185,6 +190,15 @@ class VoiceCallController extends ChangeNotifier {
   VoiceGuardBlock? _blockedBy;
   VoiceGuardBlock? get blockedBy => _blockedBy;
 
+  /// 环境音: what surrounds the person, as an app note (null: none).
+  String? _ambient;
+  String? get ambient => _ambient;
+
+  /// 环境音: set by the page after a sound-scene check; rides on the next message.
+  void setAmbient(String? note) {
+    _ambient = note;
+  }
+
   /// The person began speaking over her: she is quieter until it is known what they said.
   bool _over = false;
   Timer? _overTimer;
@@ -194,6 +208,13 @@ class VoiceCallController extends ChangeNotifier {
 
   /// What the person had heard of a reply they cut off, for their next message.
   String? _cutAt;
+
+  /// 各说各的: the person is speaking while her voice goes on (no cut-in).
+  bool _duplexHearing = false;
+
+  /// 各说各的: what the person said while she spoke, to send after her reply.
+  final _duplexQueue = <String>[];
+  bool _flushingDuplex = false;
 
   /// The person's words as the phone hears them while they speak (live captions,
   /// when the streaming recognizer is there); the message still goes from [recognizer].
@@ -232,7 +253,7 @@ class VoiceCallController extends ChangeNotifier {
   double get voiceLevel => _voiceLevel;
 
   /// What the person is saying now (live), else what they said last (recognized).
-  String get heard => (_phase == CallPhase.hearing || _over) && _live.isNotEmpty ? _live : _heard;
+  String get heard => (_phase == CallPhase.hearing || _over || _duplexHearing) && _live.isNotEmpty ? _live : _heard;
 
   /// Words heard live by the phone's own recognizer. Over her voice, a few real
   /// words (not agreement) are enough: the person is taking the turn.
@@ -369,6 +390,12 @@ class VoiceCallController extends ChangeNotifier {
         _live = '';
         _blockedBy = null;
         final out = _out;
+        if (duplex && (over || _phase == CallPhase.speaking) && out != null) {
+          // 各说各的: keep her voice going and still hear the person.
+          _duplexHearing = true;
+          notifyListeners();
+          return;
+        }
         if ((over || _phase == CallPhase.speaking) && out != null) {
           _over = true;
           // The system voice cannot be turned down: she stops at once.
@@ -429,6 +456,11 @@ class VoiceCallController extends ChangeNotifier {
   Future<void> _recognize(Uint8List wav, Duration duration) async {
     final cloud = _cloud;
     if (cloud == null || _muted) return;
+    // 各说各的: she is still talking — hear the person, don't cut her.
+    if (duplex && _out != null) {
+      await _recognizeDuplex(wav, duration);
+      return;
+    }
     // Said over her (she may already have stopped, if they talked on).
     final over = _over || _cutAt != null;
     // Too short to be words (a cough, a knock).
@@ -503,7 +535,9 @@ class VoiceCallController extends ChangeNotifier {
     final cut = _cutAt;
     _cutAt = null;
     final note = cut == null ? null : cutNote?.call(cut.length > 30 ? '…${cut.substring(cut.length - 30)}' : cut);
-    final message = [if (!_hinted && hint != null) hint, ?note, _heard].join('\n');
+    final message = [if (!_hinted && hint != null) hint, ?note, ?_ambient, _heard].join('\n');
+    // 环境声是模型要知道的当轮资料：verbatim 只发对方原话时也要带上它（app note）。
+    final verbatimMessage = [?_ambient, _heard].join('\n');
     _hinted = true;
     _cued = false;
     _cueTimer?.cancel();
@@ -513,13 +547,92 @@ class VoiceCallController extends ChangeNotifier {
       _cueTimer = Timer(cueAfter, _cue);
       _set(CallPhase.thinking);
     }
-    final sent = await conversation.send(verbatimInput?.call() == true ? _heard : message);
+    final sent = await conversation.send(verbatimInput?.call() == true ? verbatimMessage : message);
     if (_phase == CallPhase.ended) return;
     if (!sent) {
       _replyDone = true;
       _error = const CallSendFailed();
       _errorListening = true;
       _set(CallPhase.listening);
+    }
+  }
+
+  /// 各说各的: while her voice is still going the person's words are
+  /// recognized and held — no cut-in; they become the next turn when her
+  /// reply is done.
+  Future<void> _recognizeDuplex(Uint8List wav, Duration duration) async {
+    final cloud = _cloud;
+    if (cloud == null || _muted) return;
+    if (duration < const Duration(milliseconds: 350)) {
+      _duplexHearing = false;
+      notifyListeners();
+      return;
+    }
+    if (voiceGuard case final check?) {
+      VoiceGuardVerdict verdict;
+      try {
+        verdict = await check(wav, duration);
+      } catch (_) {
+        verdict = const VoiceGuardVerdict.allow(); // fail-open
+      }
+      if (_phase == CallPhase.ended || _muted) return;
+      if (!verdict.allowed) {
+        _blockedBy = verdict.blocked;
+        _duplexHearing = false;
+        notifyListeners();
+        return;
+      }
+    }
+    _blockedBy = null;
+    String text;
+    try {
+      text = await cloud.transcribe(wav);
+    } catch (_) {
+      _duplexHearing = false;
+      return;
+    }
+    _duplexHearing = false;
+    final said = text.trim();
+    if (_phase == CallPhase.ended || said.isEmpty) return;
+    _duplexQueue.add(said);
+    notifyListeners();
+    if (_phase == CallPhase.listening) unawaited(_flushDuplex());
+  }
+
+  /// 各说各的: her reply is over — send what the person said while she spoke.
+  Future<void> _flushDuplex() async {
+    if (_flushingDuplex || _disposed) return;
+    _flushingDuplex = true;
+    try {
+      while (_duplexQueue.isNotEmpty && _phase == CallPhase.listening) {
+        final text = _duplexQueue.removeAt(0);
+        _heard = text;
+        _turns.add(CallTurn(_heard));
+        _reply = '';
+        _said = '';
+        _voiced = false;
+        _turn++;
+        _replyDone = false;
+        final hint = _spokenHint;
+        final message = [if (!_hinted && hint != null) hint, ?_ambient, _heard].join('\n');
+        final verbatimMessage = [?_ambient, _heard].join('\n');
+        _hinted = true;
+        _cued = false;
+        _cueTimer?.cancel();
+        _cueTimer = Timer(cueAfter, _cue);
+        _set(CallPhase.thinking);
+        final sent = await conversation.send(verbatimInput?.call() == true ? verbatimMessage : message);
+        if (_phase == CallPhase.ended) return;
+        if (!sent) {
+          _replyDone = true;
+          _error = const CallSendFailed();
+          _errorListening = true;
+          _set(CallPhase.listening);
+          break;
+        }
+      }
+    } finally {
+      _flushingDuplex = false;
     }
   }
 
@@ -804,6 +917,8 @@ class VoiceCallController extends ChangeNotifier {
       unawaited(const DiagnosticsChannel().recordVoiceStage('listening'));
     }
     _phase = phase;
+    if (phase == CallPhase.listening) _duplexHearing = false;
+    if (phase == CallPhase.listening && _duplexQueue.isNotEmpty) unawaited(_flushDuplex());
     if (!_disposed) notifyListeners();
   }
 

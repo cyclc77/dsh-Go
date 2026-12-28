@@ -102,7 +102,9 @@ abstract class VoiceBridge {
   Future<void> startRecognizer({String? language});
 
   /// Records for the engine's recognizer, at most [maxSeconds].
-  Future<void> startRecorder({required int maxSeconds});
+  /// [communication] uses the call's capture chain (VOICE_COMMUNICATION+AEC/NS)
+  /// so a voiceprint enrolled here matches what the call gate hears.
+  Future<void> startRecorder({required int maxSeconds, bool communication = false});
 
   /// Ends listening: the recognizer delivers its final text as an event;
   /// the recorder returns its WAV (16 kHz mono PCM16), or null when there
@@ -186,9 +188,9 @@ class MethodChannelVoiceBridge implements VoiceBridge {
   }
 
   @override
-  Future<void> startRecorder({required int maxSeconds}) {
+  Future<void> startRecorder({required int maxSeconds, bool communication = false}) {
     _session = ++_nextSession;
-    return _methods.invokeMethod<void>('startRecorder', {'maxSeconds': maxSeconds, 'sessionId': _session});
+    return _methods.invokeMethod<void>('startRecorder', {'maxSeconds': maxSeconds, 'communication': communication, 'sessionId': _session});
   }
 
   @override

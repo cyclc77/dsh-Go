@@ -4,6 +4,9 @@ import android.annotation.SuppressLint
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
+import android.media.audiofx.AcousticEchoCanceler
+import android.media.audiofx.AudioEffect
+import android.media.audiofx.NoiseSuppressor
 import io.github.ccch1mneyyy.dsh_app.speech.CallCapture
 import java.io.ByteArrayOutputStream
 import java.io.IOException
@@ -26,8 +29,11 @@ class WavRecorder(
     private val onLimit: () -> Unit,
     private val onError: () -> Unit,
     private val isCurrentCapture: () -> Boolean = { true },
+    // 声纹录入要与通话同一条采集链（VOICE_COMMUNICATION+AEC/NS），否则嵌入漂移、本人被门禁误拦。
+    private val communication: Boolean = false,
 ) {
     private var record: AudioRecord? = null
+    private val effects = mutableListOf<AudioEffect>()
     private var thread: Thread? = null
     private var rate = TARGET_RATE
     private val pcm = ByteArrayOutputStream()
@@ -44,7 +50,12 @@ class WavRecorder(
     @SuppressLint("MissingPermission") // VoicePlugin checks RECORD_AUDIO first.
     fun start(): Boolean {
         // Some devices refuse the recognition source; the plain mic then.
-        val sources = intArrayOf(MediaRecorder.AudioSource.VOICE_RECOGNITION, MediaRecorder.AudioSource.MIC)
+        // 录入声纹时与通话同源（communication），保证嵌入可比。
+        val sources = if (communication) {
+            intArrayOf(MediaRecorder.AudioSource.VOICE_COMMUNICATION, MediaRecorder.AudioSource.MIC)
+        } else {
+            intArrayOf(MediaRecorder.AudioSource.VOICE_RECOGNITION, MediaRecorder.AudioSource.MIC)
+        }
         for (source in sources) for (candidate in intArrayOf(TARGET_RATE, 48000, 44100)) {
             val min = AudioRecord.getMinBufferSize(candidate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
             if (min <= 0) continue
@@ -61,9 +72,11 @@ class WavRecorder(
                 r.release()
                 continue
             }
+            if (communication) attachEffects(r)
             val started = runCatching { r.startRecording() }.isSuccess &&
                 r.recordingState == AudioRecord.RECORDSTATE_RECORDING
             if (!started) {
+                releaseEffects()
                 r.release()
                 continue
             }
@@ -174,8 +187,30 @@ class WavRecorder(
         val t = thread
         runCatching { t?.join(1000) }
         thread = null
+        releaseEffects()
         runCatching { r?.release() }
         return t?.isAlive != true
+    }
+
+    // 与 CallCapture 相同的平台回声消除/降噪，仅 communication 录入用。
+    private fun attachEffects(r: AudioRecord) {
+        if (runCatching { AcousticEchoCanceler.isAvailable() }.getOrDefault(false)) {
+            runCatching { AcousticEchoCanceler.create(r.audioSessionId) }.getOrNull()?.let { effect ->
+                effects += effect
+                runCatching { effect.setEnabled(true) }
+            }
+        }
+        if (runCatching { NoiseSuppressor.isAvailable() }.getOrDefault(false)) {
+            runCatching { NoiseSuppressor.create(r.audioSessionId) }.getOrNull()?.let { effect ->
+                effects += effect
+                runCatching { effect.setEnabled(true) }
+            }
+        }
+    }
+
+    private fun releaseEffects() {
+        for (effect in effects) runCatching { effect.release() }
+        effects.clear()
     }
 
     private fun resample(input: ShortArray, from: Int, to: Int): ShortArray {

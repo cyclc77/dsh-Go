@@ -1225,6 +1225,14 @@
   "@companionScreenLiveHint": {
     "description": "Subtitle of the Live frequency option."
   },
+  "companionScreenMicThreshold": "Mic threshold",
+  "@companionScreenMicThreshold": {
+    "description": "Three-choice minimum loudness for the companion's microphone channel: sensitive (-55 dBFS), standard (-45), bleed guard (-35)."
+  },
+  "companionScreenMicThresholdHint": "Sounds below the threshold are ignored; raise it if speaker bleed is mistaken for your voice",
+  "companionScreenMicSensitive": "Sensitive",
+  "companionScreenMicStandard": "Standard",
+  "companionScreenMicQuiet": "Bleed guard",
   "companionScreenPerHour": "Most lines an hour",
   "@companionScreenPerHour": {
     "description": "Caption above the choices for how many times an hour she may speak while watching the screen; quips count too."

@@ -54881,6 +54881,108 @@ abstract class L10n {
   /// **'已拦下：像是 AI 合成的语音'**
   String get voiceGuardBlockedSpoof;
 
+  /// No description provided for @voiceGuardEnvModelName.
+  ///
+  /// In zh, this message translates to:
+  /// **'环境音识别模型'**
+  String get voiceGuardEnvModelName;
+
+  /// No description provided for @voiceGuardEnvModelPurpose.
+  ///
+  /// In zh, this message translates to:
+  /// **'听出你周围的声音（音乐、车辆、人群、导航播报……），让伙伴知道你在什么环境里。'**
+  String get voiceGuardEnvModelPurpose;
+
+  /// No description provided for @speechCallAmbient.
+  ///
+  /// In zh, this message translates to:
+  /// **'环境音：{sounds}'**
+  String speechCallAmbient(String sounds);
+
+  /// No description provided for @voiceprintEnrollTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'录入声纹'**
+  String get voiceprintEnrollTitle;
+
+  /// No description provided for @voiceprintEnrollHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'找个安静的地方，每句说 3～5 秒。录 3～5 句，每句点一下开始、说完再点一下结束。'**
+  String get voiceprintEnrollHint;
+
+  /// No description provided for @voiceprintEnrollSpeak.
+  ///
+  /// In zh, this message translates to:
+  /// **'点一下，说第 {n} 句'**
+  String voiceprintEnrollSpeak(int n);
+
+  /// No description provided for @voiceprintEnrollStop.
+  ///
+  /// In zh, this message translates to:
+  /// **'说完了，结束这一句'**
+  String get voiceprintEnrollStop;
+
+  /// No description provided for @voiceprintEnrollRecording.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在录第 {n} 句…'**
+  String voiceprintEnrollRecording(int n);
+
+  /// No description provided for @voiceprintEnrollRecorded.
+  ///
+  /// In zh, this message translates to:
+  /// **'已录 {n} 句'**
+  String voiceprintEnrollRecorded(int n);
+
+  /// No description provided for @voiceprintEnrollSave.
+  ///
+  /// In zh, this message translates to:
+  /// **'保存声纹'**
+  String get voiceprintEnrollSave;
+
+  /// No description provided for @voiceprintEnrollClear.
+  ///
+  /// In zh, this message translates to:
+  /// **'清除声纹'**
+  String get voiceprintEnrollClear;
+
+  /// No description provided for @voiceprintEnrollSaved.
+  ///
+  /// In zh, this message translates to:
+  /// **'已保存声纹'**
+  String get voiceprintEnrollSaved;
+
+  /// No description provided for @voiceprintEnrollFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'这一句没听清，再说一次'**
+  String get voiceprintEnrollFailed;
+
+  /// No description provided for @voiceprintEnrollTooShort.
+  ///
+  /// In zh, this message translates to:
+  /// **'说得太短了，每句至少 3 秒'**
+  String get voiceprintEnrollTooShort;
+
+  /// No description provided for @voiceprintEnrollMinSamples.
+  ///
+  /// In zh, this message translates to:
+  /// **'至少录 3 句才能保存'**
+  String get voiceprintEnrollMinSamples;
+
+  /// No description provided for @voiceprintEnrollNeedModel.
+  ///
+  /// In zh, this message translates to:
+  /// **'先下载「声纹模型」再来录入'**
+  String get voiceprintEnrollNeedModel;
+
+  /// No description provided for @voiceprintEnrollNeedPermission.
+  ///
+  /// In zh, this message translates to:
+  /// **'需要麦克风权限才能录入'**
+  String get voiceprintEnrollNeedPermission;
+
   /// The star prompt's first line. hours is the whole hours of use so far, rounded down; 0 is half an hour (the first ask comes after 30 minutes). The word joiner keeps the ~ on the line of the word before it.
   ///
   /// In zh, this message translates to:

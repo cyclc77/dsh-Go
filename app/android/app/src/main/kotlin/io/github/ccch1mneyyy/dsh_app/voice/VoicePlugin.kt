@@ -114,7 +114,7 @@ class VoicePlugin :
             "permission" -> result.success(if (hasPermission()) "granted" else "denied")
             "openSettings" -> result.success(openSettings())
             "startRecognizer" -> startRecognizer(call.argument<String>("language"), call.argument<Number>("sessionId")?.toLong() ?: 0, result)
-            "startRecorder" -> startRecorder(call.argument<Int>("maxSeconds") ?: 60, call.argument<Number>("sessionId")?.toLong() ?: 0, result)
+            "startRecorder" -> startRecorder(call.argument<Int>("maxSeconds") ?: 60, call.argument<Boolean>("communication") ?: false, call.argument<Number>("sessionId")?.toLong() ?: 0, result)
             "streamingPcm" -> {
                 val source = call.argument<String>("source")
                 val id = call.argument<Number>("pcmSession")?.toLong() ?: 0
@@ -284,7 +284,7 @@ class VoicePlugin :
 
     // Recorder (engine recognizer)
 
-    private fun startRecorder(maxSeconds: Int, sessionId: Long, result: MethodChannel.Result) {
+    private fun startRecorder(maxSeconds: Int, communication: Boolean, sessionId: Long, result: MethodChannel.Result) {
         releaseAll()
         val environment = VoiceDiagnostics.environment(appContext)
         if (!hasPermission()) {
@@ -295,6 +295,7 @@ class VoicePlugin :
         lateinit var r: WavRecorder
         r = WavRecorder(
             maxSeconds = maxSeconds.coerceIn(1, 600),
+            communication = communication,
             isCurrentCapture = { generation == ownGeneration && recorder === r },
             onLevel = { level -> main.post {
                 if (generation == ownGeneration && recorder === r) emit(sessionId, mapOf("type" to "level", "value" to level))

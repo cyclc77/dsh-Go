@@ -68,6 +68,7 @@ class PhonePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
     private var boundControl: PhoneControl? = null
     private var companion: CompanionPhoneBridge? = null
     private var companionScreen: CompanionScreenBridge? = null
+    private var companionAudio: CompanionAudioBridge? = null
     private var traceChannel: PhoneTraceChannel? = null
     private var activity: ActivityPluginBinding? = null
     private var sink: ((Map<String, Any?>) -> Unit)? = null
@@ -145,6 +146,7 @@ class PhonePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
         }
         attachOperator(binding)
         attachCompanionScreenLazy(binding)
+        companionAudio = CompanionAudioBridge(appContext, binding.binaryMessenger)
         attachTraceLazy(binding)
         events = EventChannel(binding.binaryMessenger, "dsh/phone/events").also { it.setStreamHandler(this) }
         previewEvents = EventChannel(binding.binaryMessenger, "dsh/phone/preview").also { channel ->
@@ -262,6 +264,8 @@ class PhonePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
         companion = null
         companionScreen?.close() ?: messenger?.setMessageHandler(COMPANION_SCREEN_CHANNEL, null)
         companionScreen = null
+        companionAudio?.close()
+        companionAudio = null
         traceChannel?.close()
         traceChannel = null
         traceMethodChannel?.setMethodCallHandler(null)

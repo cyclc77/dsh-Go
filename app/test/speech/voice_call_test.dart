@@ -286,6 +286,15 @@ void main() {
     rig.call.dispose();
   });
 
+  test('verbatim companion call still sends the ambient note with the human prompt', () async {
+    final rig = await speaking(verbatim: true);
+    rig.call.setAmbient('<dsh-note>环境声（手机麦克风听到的周围声音，不是对方说的话）：Steel guitar, slide guitar</dsh-note>');
+    await rig.say();
+    expect(rig.conversation.sent.last, contains('环境声'));
+    expect(rig.conversation.sent.last, endsWith('\n今天天气怎么样'));
+    rig.call.dispose();
+  });
+
   test('the turns: what was said and her reply, cut where she stopped', () async {
     final rig = await speaking();
     expect(rig.call.turns.single.you, '今天天气怎么样');

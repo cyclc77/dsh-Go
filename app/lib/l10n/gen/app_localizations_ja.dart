@@ -29983,6 +29983,164 @@ class L10nJa extends L10n {
   String get speechInsecure => 'サービスURLがHTTPSではないため、漏えい防止のためキーを送信しません。';
 
   @override
+  String get voiceGuardSection => '音声ガード';
+
+  @override
+  String get voiceGuardFooter => '通話の前に、このことばが本人のものか（声紋）、AI 合成でないかを確かめます。どちらのスイッチも最初はオフです。';
+
+  @override
+  String get voiceGuardVoiceprintSwitch => '自分の声だけを認める（声紋）';
+
+  @override
+  String get voiceGuardVoiceprintSwitchHint => '声紋を登録した本人のことばだけを通話に入れます';
+
+  @override
+  String get voiceGuardVoiceprintNeedModel => '先に「声紋モデル」をダウンロード';
+
+  @override
+  String get voiceGuardVoiceprintNotEnrolled => 'まだ声紋を登録していません';
+
+  @override
+  String get voiceGuardVoiceprintEnrolled => '登録済み';
+
+  @override
+  String get voiceGuardVoiceprintRow => '私の声紋';
+
+  @override
+  String get voiceGuardAntiSpoofSwitch => '合成音（TTS）をブロック';
+
+  @override
+  String get voiceGuardAntiSpoofSwitchHint => 'AI 合成（TTS）の声をブロックします';
+
+  @override
+  String get voiceGuardAntiSpoofNeedModel => '先に「合成音検出モデル」をダウンロード';
+
+  @override
+  String get voiceGuardVoiceprintModelName => '声紋モデル';
+
+  @override
+  String get voiceGuardVoiceprintModelPurpose => 'あなたの声を覚えます：このことばを声紋にして、登録した声紋とくらべます——本人のことばだけが通話に入ります。';
+
+  @override
+  String get voiceGuardAntiSpoofModelName => '合成音検出モデル';
+
+  @override
+  String get voiceGuardAntiSpoofModelPurpose => 'このことばが本人の口から出たものか、AI 合成（TTS）かを見分けます。';
+
+  @override
+  String get voiceGuardModelDownload => 'ダウンロード';
+
+  @override
+  String get voiceGuardModelCancel => 'キャンセル';
+
+  @override
+  String get voiceGuardModelRedownload => '再ダウンロード';
+
+  @override
+  String get voiceGuardModelDelete => '削除';
+
+  @override
+  String get voiceGuardModelAbsent => '未ダウンロード';
+
+  @override
+  String get voiceGuardModelDownloading => 'ダウンロード中';
+
+  @override
+  String get voiceGuardModelVerifying => '検証と読み込み中';
+
+  @override
+  String get voiceGuardModelReady => '準備完了';
+
+  @override
+  String get voiceGuardModelFailed => 'ダウンロード失敗';
+
+  @override
+  String get voiceGuardModelBlocked => '停止中';
+
+  @override
+  String voiceGuardModelAbsentNote(String size) {
+    return '約 $size、ダウンロードをタップ';
+  }
+
+  @override
+  String voiceGuardModelReadyNote(String size) {
+    return '$size 使用 · この端末のみ';
+  }
+
+  @override
+  String voiceGuardModelFailedNote(String reason) {
+    return 'ダウンロード失敗：$reason';
+  }
+
+  @override
+  String get voiceGuardModelBlockedNote => '前回このモデルを使ったとき本体がクラッシュしたため、停止中です（通話には影響しません）。削除してから再ダウンロードしてください。';
+
+  @override
+  String get voiceGuardBlockedVoiceprint => 'ブロック：この声は本人のものではないようです（声紋不一致）';
+
+  @override
+  String get voiceGuardBlockedSpoof => 'ブロック：AI 合成の声のようです';
+
+  @override
+  String get voiceGuardEnvModelName => '環境音認識モデル';
+
+  @override
+  String get voiceGuardEnvModelPurpose => '周りの音（音楽・車・人混み・カーナビの音声…）を聞き分けて、どんな場所にいるか彼女に伝えます。';
+
+  @override
+  String speechCallAmbient(String sounds) {
+    return '周囲の音：$sounds';
+  }
+
+  @override
+  String get voiceprintEnrollTitle => '声紋を登録';
+
+  @override
+  String get voiceprintEnrollHint => '静かな場所で、1 文 3～5 秒、3～5 文を話してください。各文はタップで開始、話し終わったらもう一度タップで終了です。';
+
+  @override
+  String voiceprintEnrollSpeak(int n) {
+    return 'タップして $n 文目を話す';
+  }
+
+  @override
+  String get voiceprintEnrollStop => '話し終わった、この文を終了';
+
+  @override
+  String voiceprintEnrollRecording(int n) {
+    return '$n 文目を録音中…';
+  }
+
+  @override
+  String voiceprintEnrollRecorded(int n) {
+    return '$n 文録音済み';
+  }
+
+  @override
+  String get voiceprintEnrollSave => '声紋を保存';
+
+  @override
+  String get voiceprintEnrollClear => '声紋を消去';
+
+  @override
+  String get voiceprintEnrollSaved => '声紋を保存しました';
+
+  @override
+  String get voiceprintEnrollFailed => '聞き取れませんでした、もう一度話してください';
+
+  @override
+  String get voiceprintEnrollTooShort => '短すぎます。各文 3 秒以上で';
+
+  @override
+  String get voiceprintEnrollMinSamples => '保存するには 3 文以上必要です';
+
+  @override
+  String get voiceprintEnrollNeedModel => '先に「声紋モデル」をダウンロードしてください';
+
+  @override
+  String get voiceprintEnrollNeedPermission => '登録にはマイクの権限が必要です';
+
+  @override
   String starPromptTitle(int hours) {
     String _temp0 = intl.Intl.pluralLogic(
       hours,

@@ -31441,6 +31441,67 @@ class L10nEn extends L10n {
   String get voiceGuardBlockedSpoof => 'Blocked: this sounds like a synthetic voice';
 
   @override
+  String get voiceGuardEnvModelName => 'Sound scene model';
+
+  @override
+  String get voiceGuardEnvModelPurpose =>
+      'Works out what is around you (music, traffic, voices, a navigation voice...) so she knows where you are.';
+
+  @override
+  String speechCallAmbient(String sounds) {
+    return 'Around: $sounds';
+  }
+
+  @override
+  String get voiceprintEnrollTitle => 'Enroll voiceprint';
+
+  @override
+  String get voiceprintEnrollHint =>
+      'Find a quiet spot and say 3–5 sentences of 3–5 seconds each. Tap to start each one and tap again when done.';
+
+  @override
+  String voiceprintEnrollSpeak(int n) {
+    return 'Tap to say sentence $n';
+  }
+
+  @override
+  String get voiceprintEnrollStop => 'Done, stop this one';
+
+  @override
+  String voiceprintEnrollRecording(int n) {
+    return 'Recording sentence $n…';
+  }
+
+  @override
+  String voiceprintEnrollRecorded(int n) {
+    return '$n recorded';
+  }
+
+  @override
+  String get voiceprintEnrollSave => 'Save voiceprint';
+
+  @override
+  String get voiceprintEnrollClear => 'Clear voiceprint';
+
+  @override
+  String get voiceprintEnrollSaved => 'Voiceprint saved';
+
+  @override
+  String get voiceprintEnrollFailed => 'Couldn\'t hear that clearly, try again';
+
+  @override
+  String get voiceprintEnrollTooShort => 'Too short — at least 3 seconds each';
+
+  @override
+  String get voiceprintEnrollMinSamples => 'Record at least 3 sentences to save';
+
+  @override
+  String get voiceprintEnrollNeedModel => 'Download the voiceprint model first';
+
+  @override
+  String get voiceprintEnrollNeedPermission => 'Microphone permission is needed to enroll';
+
+  @override
   String starPromptTitle(int hours) {
     String _temp0 = intl.Intl.pluralLogic(
       hours,

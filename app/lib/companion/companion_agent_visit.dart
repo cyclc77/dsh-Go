@@ -833,6 +833,10 @@ class _CompanionAgentVisit {
     void Function(MemoryRow)? onCommitted,
   }) async {
     if (!active || clearing || !originCurrent() || raw.trim().isEmpty || (preparing && !replacePreparing)) return;
+    // 手机里听见的声音（内录台词/麦克风转写）是给模型看的当轮资料：附在消息的 app note 里，
+    // 和对方的话分开（不是对方说的）；没有听见时文字原样不变。
+    final heard = companionHeardTranscript.value.trim();
+    final input = heard.isEmpty ? raw : '$raw\n${appNote('手机听见的声音（应用资料，不是对方说的话）：\n$heard')}';
     final noticeReply = notices?.replyContext(raw, retrySource: retrySource?['id'] as String?);
     notices?.invalidate(keepReply: true);
     lastUserInteractionAt = DateTime.now();
@@ -844,7 +848,7 @@ class _CompanionAgentVisit {
     // pending work. A new wrapper must capture the new submission below.
     CompanionAgentMemoryTools? inheritedRetry;
     final retry = retryTools;
-    if (previous?['text'] == raw && retry != null && identical(retry.memory, memory) &&
+    if (previous?['text'] == input && retry != null && identical(retry.memory, memory) &&
         (retry.isCurrent || (phoneAttempt?.phoneOnly == true && retry.sourceId == previous?['id'] &&
             retry.memory.store.isAgentTurnCurrent(retry.turnId)))) {
       inheritedRetry = retryTools;
@@ -888,7 +892,7 @@ class _CompanionAgentVisit {
       final sessionId = owner.store.lightSessionId;
       final reuse =
           previous != null &&
-          previous['text'] == raw &&
+          previous['text'] == input &&
           previous['session_id'] == sessionId &&
           previous['character_id'] == characterId &&
           (previous['first_seq']! as int) > (owner.store.archive['history_after_seq']! as int);
@@ -926,7 +930,7 @@ class _CompanionAgentVisit {
               id: companionUserMessageId(sourceHostSession, companionMemoryId()),
               sourceHostKey: sourceHostKey,
               sessionId: sessionId,
-              text: raw,
+              text: input,
               saidAtUtc: sourceClock?.utcMs ?? submittedAt.toUtc().millisecondsSinceEpoch,
               offsetMinutes: sourceClock == null
                   ? submittedAt.timeZoneOffset.inMinutes

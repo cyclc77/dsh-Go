@@ -138,9 +138,10 @@ enum VoiceprintLevel { loose, standard, strict }
 
 extension VoiceprintLevelThreshold on VoiceprintLevel {
   double get threshold => switch (this) {
-    VoiceprintLevel.loose => 0.45,
-    VoiceprintLevel.standard => 0.55,
-    VoiceprintLevel.strict => 0.65,
+    VoiceprintLevel.loose => 0.35,
+    // 真机标定：本人簇 0.546–0.641，回声/噪声簇 0.250–0.412；0.55 会误拦本人边界值。
+    VoiceprintLevel.standard => 0.45,
+    VoiceprintLevel.strict => 0.55,
   };
 }
 

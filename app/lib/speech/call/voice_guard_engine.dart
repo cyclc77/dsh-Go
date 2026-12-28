@@ -11,6 +11,7 @@
 // Both return null when the gate cannot run (model absent, bad wav, native
 // failure): the caller then lets the utterance through (fail-open).
 
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
@@ -82,4 +83,44 @@ Future<double?> voiceGuardAntiSpoofScore(String modelPath, Uint8List wav) async 
   } catch (_) {
     return null;
   }
+}
+
+/// One YAMNet class scored for an utterance: [index] into the class map.
+class VoiceGuardEnvTag {
+  const VoiceGuardEnvTag(this.index, this.score);
+
+  final int index;
+  final double score;
+}
+
+/// YAMNet 环境音: the top tags for [wav], or null when it cannot be scored.
+Future<List<VoiceGuardEnvTag>?> voiceGuardEnvTags(String modelPath, Uint8List wav) async {
+  try {
+    final raw = await _voiceGuardChannel.invokeMethod<List<Object?>>('envTags', {'model': modelPath, 'wav': wav});
+    if (raw == null) return null;
+    return [
+      for (final item in raw)
+        if (item is Map)
+          VoiceGuardEnvTag((item['index'] as num).toInt(), (item['score'] as num).toDouble()),
+    ];
+  } catch (_) {
+    return null;
+  }
+}
+
+/// YAMNet's class map (index,mid,display_name) → display names by index.
+List<String> voiceGuardEnvClassNames(String csv) {
+  final names = <String>[];
+  for (final line in const LineSplitter().convert(csv).skip(1)) {
+    if (line.isEmpty) continue;
+    final first = line.indexOf(',');
+    final second = line.indexOf(',', first + 1);
+    if (first < 0 || second < 0) continue;
+    var name = line.substring(second + 1).trim();
+    if (name.length >= 2 && name.startsWith('"') && name.endsWith('"')) {
+      name = name.substring(1, name.length - 1).replaceAll('""', '"');
+    }
+    names.add(name);
+  }
+  return names;
 }

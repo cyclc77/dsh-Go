@@ -3,6 +3,7 @@ package io.github.ccch1mneyyy.dsh_app.voiceguard
 import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtSession
+import ai.onnxruntime.TensorInfo
 import android.os.Handler
 import android.os.Looper
 import io.flutter.embedding.engine.plugins.FlutterPlugin
@@ -26,8 +27,7 @@ class VoiceGuardOnnxPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     private var channel: MethodChannel? = null
     private val main = Handler(Looper.getMainLooper())
     private val worker: ExecutorService = Executors.newSingleThreadExecutor()
-    private var modelPath: String? = null
-    private var model: OrtSession? = null
+    private val models = HashMap<String, OrtSession>()
 
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         channel = MethodChannel(binding.binaryMessenger, "dsh/voice_guard").also { it.setMethodCallHandler(this) }
@@ -37,15 +37,14 @@ class VoiceGuardOnnxPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         channel?.setMethodCallHandler(null)
         channel = null
         worker.execute {
-            model?.close()
-            model = null
-            modelPath = null
+            models.values.forEach { it.close() }
+            models.clear()
         }
         worker.shutdown()
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
-        if (call.method != "antiSpoof") {
+        if (call.method != "antiSpoof" && call.method != "envTags") {
             result.notImplemented()
             return
         }
@@ -57,7 +56,7 @@ class VoiceGuardOnnxPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         }
         worker.execute {
             val value = try {
-                score(path, wav)
+                if (call.method == "antiSpoof") score(path, wav) else envTags(path, wav)
             } catch (_: Throwable) {
                 null // fail-open: a broken model lets the utterance through
             }
@@ -87,16 +86,61 @@ class VoiceGuardOnnxPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         }
     }
 
+    /**
+     * YAMNet 环境音: the top-5 (index, score) over 0.975 s windows (16 kHz,
+     * 15600 samples, each class's max over all windows). Null when the wav or
+     * the model cannot be used.
+     */
+    private fun envTags(path: String, wav: ByteArray): List<Map<String, Any>>? {
+        val samples = pcm16(wav) ?: return null
+        val session = ensure(path)
+        val inputName = session.inputNames.first()
+        val shape = (session.inputInfo[inputName]?.info as? TensorInfo)?.shape
+        val dims = if (shape != null && shape.size == 1) longArrayOf(15600) else longArrayOf(1, 15600)
+        val env = OrtEnvironment.getEnvironment()
+        val scores = FloatArray(521)
+        var windows = 0
+        var offset = 0
+        while (windows < 8) {
+            val input = FloatBuffer.allocate(15600)
+            for (i in 0 until 15600) {
+                val at = offset + i
+                input.put(i, if (at < samples.size) samples[at] else 0f)
+            }
+            val tensor = OnnxTensor.createTensor(env, input, dims)
+            try {
+                val run = session.run(mapOf(inputName to tensor))
+                try {
+                    val out = run.get(0) as OnnxTensor
+                    val buffer = out.floatBuffer
+                    val count = minOf(521, buffer.remaining())
+                    for (i in 0 until count) {
+                        val value = buffer.get(buffer.position() + i)
+                        if (value > scores[i]) scores[i] = value
+                    }
+                } finally {
+                    run.close()
+                }
+            } finally {
+                tensor.close()
+            }
+            windows++
+            offset += 15600
+            if (offset >= samples.size) break
+        }
+        if (windows == 0) return null
+        return (0 until 521).sortedByDescending { scores[it] }.take(5).map {
+            mapOf<String, Any>("index" to it, "score" to scores[it].toDouble())
+        }
+    }
+
     private fun ensure(path: String): OrtSession {
-        val current = model
-        if (current != null && path == modelPath) return current
+        models[path]?.let { return it }
         val options = OrtSession.SessionOptions()
         options.setIntraOpNumThreads(1)
         options.setInterOpNumThreads(1)
         val opened = OrtEnvironment.getEnvironment().createSession(path, options)
-        current?.close()
-        model = opened
-        modelPath = path
+        models[path] = opened
         return opened
     }
 

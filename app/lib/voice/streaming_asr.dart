@@ -318,7 +318,7 @@ class _SherpaDecoder implements StreamingAsrDecoder {
             joiner: model.joiner,
           ),
           tokens: model.tokens,
-          modelType: 'zipformer',
+          modelType: 'zipformer2',
           numThreads: 2,
           debug: false,
         ),

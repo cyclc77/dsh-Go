@@ -181,7 +181,7 @@ class FakeVoiceBridge implements VoiceBridge {
   Future<void> startRecognizer({String? language}) async => calls.add('recognizer');
 
   @override
-  Future<void> startRecorder({required int maxSeconds}) async => calls.add('recorder:$maxSeconds');
+  Future<void> startRecorder({required int maxSeconds, bool communication = false}) async => calls.add('recorder:$maxSeconds');
 
   @override
   Future<Uint8List?> stop() async {

@@ -31725,6 +31725,170 @@ class L10nEs extends L10n {
   String get speechInsecure => 'La URL del servicio no es HTTPS; no se enviará tu clave para protegerla.';
 
   @override
+  String get voiceGuardSection => 'Protección de voz';
+
+  @override
+  String get voiceGuardFooter =>
+      'Antes de una llamada se comprueba si estas palabras son tuyas (huella de voz) y si no están sintetizadas por IA. Ambos interruptores están apagados de forma predeterminada.';
+
+  @override
+  String get voiceGuardVoiceprintSwitch => 'Solo mi voz (huella de voz)';
+
+  @override
+  String get voiceGuardVoiceprintSwitchHint => 'Solo la voz del titular inscrito entra en la llamada';
+
+  @override
+  String get voiceGuardVoiceprintNeedModel => 'Descarga primero el modelo de huella de voz';
+
+  @override
+  String get voiceGuardVoiceprintNotEnrolled => 'Aún no has inscrito tu huella de voz';
+
+  @override
+  String get voiceGuardVoiceprintEnrolled => 'Inscrita';
+
+  @override
+  String get voiceGuardVoiceprintRow => 'Mi huella de voz';
+
+  @override
+  String get voiceGuardAntiSpoofSwitch => 'Bloquear voces sintéticas (TTS)';
+
+  @override
+  String get voiceGuardAntiSpoofSwitchHint => 'Bloquea el habla sintetizada por IA (TTS)';
+
+  @override
+  String get voiceGuardAntiSpoofNeedModel => 'Descarga primero el modelo de detección de voz sintética';
+
+  @override
+  String get voiceGuardVoiceprintModelName => 'Modelo de huella de voz';
+
+  @override
+  String get voiceGuardVoiceprintModelPurpose =>
+      'Reconoce tu voz: convierte esta frase en una huella de voz y la compara con la que grabaste; solo tus propias palabras entran en la llamada.';
+
+  @override
+  String get voiceGuardAntiSpoofModelName => 'Modelo de detección de voz sintética';
+
+  @override
+  String get voiceGuardAntiSpoofModelPurpose =>
+      'Distingue una voz real de una sintetizada por IA (TTS que imita tu voz).';
+
+  @override
+  String get voiceGuardModelDownload => 'Descargar';
+
+  @override
+  String get voiceGuardModelCancel => 'Cancelar';
+
+  @override
+  String get voiceGuardModelRedownload => 'Volver a descargar';
+
+  @override
+  String get voiceGuardModelDelete => 'Eliminar';
+
+  @override
+  String get voiceGuardModelAbsent => 'Sin descargar';
+
+  @override
+  String get voiceGuardModelDownloading => 'Descargando';
+
+  @override
+  String get voiceGuardModelVerifying => 'Verificando y cargando';
+
+  @override
+  String get voiceGuardModelReady => 'Listo';
+
+  @override
+  String get voiceGuardModelFailed => 'Error de descarga';
+
+  @override
+  String get voiceGuardModelBlocked => 'Desactivado';
+
+  @override
+  String voiceGuardModelAbsentNote(String size) {
+    return 'Unos $size; toca Descargar';
+  }
+
+  @override
+  String voiceGuardModelReadyNote(String size) {
+    return '$size usados · solo en este teléfono';
+  }
+
+  @override
+  String voiceGuardModelFailedNote(String reason) {
+    return 'Error de descarga: $reason';
+  }
+
+  @override
+  String get voiceGuardModelBlockedNote =>
+      'El modelo falló en este teléfono y está desactivado (las llamadas siguen funcionando). Elimínalo y descárgalo otra vez para reintentar.';
+
+  @override
+  String get voiceGuardBlockedVoiceprint => 'Bloqueado: esta voz no es la tuya (la huella de voz no coincide)';
+
+  @override
+  String get voiceGuardBlockedSpoof => 'Bloqueado: suena a voz sintética';
+
+  @override
+  String get voiceGuardEnvModelName => 'Modelo de sonido ambiente';
+
+  @override
+  String get voiceGuardEnvModelPurpose =>
+      'Reconoce lo que te rodea (música, tráfico, voces, la voz del navegador...) para que ella sepa en qué entorno estás.';
+
+  @override
+  String speechCallAmbient(String sounds) {
+    return 'Entorno: $sounds';
+  }
+
+  @override
+  String get voiceprintEnrollTitle => 'Inscribir huella de voz';
+
+  @override
+  String get voiceprintEnrollHint =>
+      'Busca un lugar silencioso y di 3–5 frases de 3–5 segundos cada una. Toca para empezar cada una y toca otra vez al terminar.';
+
+  @override
+  String voiceprintEnrollSpeak(int n) {
+    return 'Toca para decir la frase $n';
+  }
+
+  @override
+  String get voiceprintEnrollStop => 'Terminé, cierra esta frase';
+
+  @override
+  String voiceprintEnrollRecording(int n) {
+    return 'Grabando la frase $n…';
+  }
+
+  @override
+  String voiceprintEnrollRecorded(int n) {
+    return '$n grabadas';
+  }
+
+  @override
+  String get voiceprintEnrollSave => 'Guardar huella de voz';
+
+  @override
+  String get voiceprintEnrollClear => 'Borrar huella de voz';
+
+  @override
+  String get voiceprintEnrollSaved => 'Huella de voz guardada';
+
+  @override
+  String get voiceprintEnrollFailed => 'No se oyó bien, inténtalo de nuevo';
+
+  @override
+  String get voiceprintEnrollTooShort => 'Demasiado corto: al menos 3 segundos cada uno';
+
+  @override
+  String get voiceprintEnrollMinSamples => 'Graba al menos 3 frases para guardar';
+
+  @override
+  String get voiceprintEnrollNeedModel => 'Descarga primero el modelo de huella de voz';
+
+  @override
+  String get voiceprintEnrollNeedPermission => 'Se necesita permiso de micrófono para inscribir';
+
+  @override
   String starPromptTitle(int hours) {
     String _temp0 = intl.Intl.pluralLogic(
       hours,

@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.EventChannel
 import io.github.ccch1mneyyy.dsh_app.R
@@ -184,7 +185,8 @@ class CompanionScreenBridge(context: Context, private val control: PhoneControl,
         val observedAt = (result["observed_at_ms"] as Number).toLong()
         main.post { if (!closed) shared.observed(observedAt, generation) }
         // UsageEvents/OCR do not establish all pixel sources without a11y.
-        // Projection keeps its original text-only capability after opt-in.
+        // Projection still supplies a text-only observation; the on-demand
+        // frame it grabs is the OCR source, not an exported picture.
         return result + mapOf("sample_id" to lease.id) + if (image && service == null)
             mapOf("image" to null, "image_status" to "source_metadata_unavailable") else emptyMap()
     }
@@ -201,7 +203,13 @@ class CompanionScreenBridge(context: Context, private val control: PhoneControl,
     }
 
     private fun requestProjection() {
-        if (shared.active(owner, shared.generation)) shared.requestCapture() else shared.wantCapture()
+        // One system consent is enough: ask immediately, without waiting for
+        // 她一直在; a live token already answers the request.
+        if (CompanionScreenProjectionService.running) {
+            Log.i("CompanionScreen", "requestProjection: projection already running")
+            return
+        }
+        shared.requestCapture()
     }
 
     private fun snapshot(): Map<String, Any?> = shared.snapshot() + mapOf(
@@ -316,7 +324,10 @@ private class ScreenSettings(private val app: Context) {
         try {
             app.startActivity(Intent(app, CompanionScreenProjectionActivity::class.java)
                 .putExtra("generation", captureGeneration).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        } catch (_: Exception) { signal() }
+        } catch (e: Exception) {
+            Log.e("CompanionScreen", "requestCapture: startActivity failed", e)
+            signal()
+        }
     }
 
     fun beginCapture() {
@@ -331,8 +342,10 @@ private class ScreenSettings(private val app: Context) {
         if (changed) signal()
     }
 
+    /** The MediaProjection consent token outlives 她一直在 toggles and 先别吵:
+     * it is only bound to the generation it was granted under. */
     fun captureActive(epoch: Long): Boolean = synchronized(lock) {
-        residentOwner != null && enabled && epoch == captureGeneration && System.currentTimeMillis() >= mutedUntil
+        epoch == captureGeneration
     }
 
     fun active(owner: Any, epoch: Long): Boolean = synchronized(lock) {
@@ -346,13 +359,12 @@ private class ScreenSettings(private val app: Context) {
     fun resident(owner: Any, active: Boolean) {
         val changed = synchronized(lock) {
             if (active) {
-                if (residentOwner === owner) false else { residentOwner = owner; generation++; captureGeneration++; true }
-            } else if (residentOwner === owner) { residentOwner = null; generation++; captureGeneration++; true } else false
+                if (residentOwner === owner) false else { residentOwner = owner; generation++; true }
+            } else if (residentOwner === owner) { residentOwner = null; generation++; true } else false
         }
-        if (changed) {
-            if (!active) CompanionScreenProjectionService.stop(app)
-            signal()
-        }
+        // The projection consent is its own grant: 她一直在 toggles do not
+        // revoke it, so listening does not need a re-authorization round trip.
+        if (changed) signal()
     }
 
     fun configure(args: Map<*, *>): Boolean {
@@ -377,7 +389,6 @@ private class ScreenSettings(private val app: Context) {
                 .putString("vision_host", selectedHost)
                 .putStringSet("excluded_packages", packages).putInt("serious_per_hour", limit).commit()
             if (!saved) { enabled = false; generation++; captureGeneration++; return@synchronized false }
-            if (enabled != on) captureGeneration++
             visionEnabled = pictures; visionSelection = selected; visionHost = selectedHost
             enabled = on; frequency = mode; excluded = packages; seriousPerHour = limit; generation++
             true

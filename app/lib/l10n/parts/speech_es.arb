@@ -108,5 +108,81 @@
   "speechCallVisualRing": "Anillo",
   "speechCallVisualMono": "Línea",
   "speechCallVisualGlass": "Orbe",
-  "speechInsecure": "La URL del servicio no es HTTPS; no se enviará tu clave para protegerla."
+  "speechInsecure": "La URL del servicio no es HTTPS; no se enviará tu clave para protegerla.",
+  "voiceGuardSection": "Protección de voz",
+  "voiceGuardFooter": "Antes de una llamada se comprueba si estas palabras son tuyas (huella de voz) y si no están sintetizadas por IA. Ambos interruptores están apagados de forma predeterminada.",
+  "voiceGuardVoiceprintSwitch": "Solo mi voz (huella de voz)",
+  "voiceGuardVoiceprintSwitchHint": "Solo la voz del titular inscrito entra en la llamada",
+  "voiceGuardVoiceprintNeedModel": "Descarga primero el modelo de huella de voz",
+  "voiceGuardVoiceprintNotEnrolled": "Aún no has inscrito tu huella de voz",
+  "voiceGuardVoiceprintEnrolled": "Inscrita",
+  "voiceGuardVoiceprintRow": "Mi huella de voz",
+  "voiceGuardAntiSpoofSwitch": "Bloquear voces sintéticas (TTS)",
+  "voiceGuardAntiSpoofSwitchHint": "Bloquea el habla sintetizada por IA (TTS)",
+  "voiceGuardAntiSpoofNeedModel": "Descarga primero el modelo de detección de voz sintética",
+  "voiceGuardVoiceprintModelName": "Modelo de huella de voz",
+  "voiceGuardVoiceprintModelPurpose": "Reconoce tu voz: convierte esta frase en una huella de voz y la compara con la que grabaste; solo tus propias palabras entran en la llamada.",
+  "voiceGuardAntiSpoofModelName": "Modelo de detección de voz sintética",
+  "voiceGuardAntiSpoofModelPurpose": "Distingue una voz real de una sintetizada por IA (TTS que imita tu voz).",
+  "voiceGuardModelDownload": "Descargar",
+  "voiceGuardModelCancel": "Cancelar",
+  "voiceGuardModelRedownload": "Volver a descargar",
+  "voiceGuardModelDelete": "Eliminar",
+  "voiceGuardModelAbsent": "Sin descargar",
+  "voiceGuardModelDownloading": "Descargando",
+  "voiceGuardModelVerifying": "Verificando y cargando",
+  "voiceGuardModelReady": "Listo",
+  "voiceGuardModelFailed": "Error de descarga",
+  "voiceGuardModelBlocked": "Desactivado",
+  "voiceGuardModelAbsentNote": "Unos {size}; toca Descargar",
+  "voiceGuardModelReadyNote": "{size} usados · solo en este teléfono",
+  "voiceGuardModelFailedNote": "Error de descarga: {reason}",
+  "voiceGuardModelBlockedNote": "El modelo falló en este teléfono y está desactivado (las llamadas siguen funcionando). Elimínalo y descárgalo otra vez para reintentar.",
+  "voiceGuardBlockedVoiceprint": "Bloqueado: esta voz no es la tuya (la huella de voz no coincide)",
+  "voiceGuardBlockedSpoof": "Bloqueado: suena a voz sintética",
+  "voiceGuardEnvModelName": "Modelo de sonido ambiente",
+  "voiceGuardEnvModelPurpose": "Reconoce lo que te rodea (música, tráfico, voces, la voz del navegador...) para que ella sepa en qué entorno estás.",
+  "speechCallAmbient": "Entorno: {sounds}",
+  "@speechCallAmbient": {
+    "placeholders": {
+      "sounds": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceprintEnrollTitle": "Inscribir huella de voz",
+  "voiceprintEnrollHint": "Busca un lugar silencioso y di 3–5 frases de 3–5 segundos cada una. Toca para empezar cada una y toca otra vez al terminar.",
+  "voiceprintEnrollSpeak": "Toca para decir la frase {n}",
+  "@voiceprintEnrollSpeak": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceprintEnrollStop": "Terminé, cierra esta frase",
+  "voiceprintEnrollRecording": "Grabando la frase {n}…",
+  "@voiceprintEnrollRecording": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceprintEnrollRecorded": "{n} grabadas",
+  "@voiceprintEnrollRecorded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceprintEnrollSave": "Guardar huella de voz",
+  "voiceprintEnrollClear": "Borrar huella de voz",
+  "voiceprintEnrollSaved": "Huella de voz guardada",
+  "voiceprintEnrollFailed": "No se oyó bien, inténtalo de nuevo",
+  "voiceprintEnrollTooShort": "Demasiado corto: al menos 3 segundos cada uno",
+  "voiceprintEnrollMinSamples": "Graba al menos 3 frases para guardar",
+  "voiceprintEnrollNeedModel": "Descarga primero el modelo de huella de voz",
+  "voiceprintEnrollNeedPermission": "Se necesita permiso de micrófono para inscribir"
 }

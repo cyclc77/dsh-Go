@@ -40,8 +40,10 @@ import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.roundToInt
 
 /**
- * A single-use, read-only projection owned by the resident companion process.
- * No image leaves native memory and no Phone action session is created.
+ * A single-use, read-only projection consent owned by the resident companion
+ * process. The token is kept only so in-app audio capture can use it and so an
+ * on-demand screen sample can grab one frame; no frame stream runs between
+ * samples. No image leaves native memory and no Phone action session is created.
  *
  * UsageEvents gives observed foreground activity identity, not window/secure
  * metadata or pixel provenance. Ambiguity fails closed; OCR is never claimed to
@@ -57,23 +59,17 @@ class CompanionScreenProjectionService : Service() {
     @Volatile private var generation = Long.MIN_VALUE
     @Volatile private var projecting = false
     @Volatile private var visible = true
-    @Volatile private var defaultDisplayScope = false
     private var consumed = false
     private var foreground = false
     private var receiverRegistered = false
     private var displayRegistered = false
     private var projection: MediaProjection? = null
-    private var virtualDisplay: VirtualDisplay? = null
-    private var reader: ImageReader? = null
-    private var latestImage: Image? = null
-    private var imageAt = 0L
+    /** Scratch state for the one frame an on-demand sample grabs. */
+    private var sampleDisplay: VirtualDisplay? = null
+    private var sampleReader: ImageReader? = null
+    @Volatile private var sampleLocked = false
     private var frameEpoch = 0L
-    private var captureWidth = 0
-    private var captureHeight = 0
     private var lastSampleAt = Long.MIN_VALUE
-    private var sampledEpoch = Long.MIN_VALUE
-    private var sampledApp: AppIdentity? = null
-    private val changes = CompanionScreenChange()
     private var validation: Validation? = null
     private val ocr by lazy { MlKitLocalOcr.get(applicationContext) }
 
@@ -85,38 +81,30 @@ class CompanionScreenProjectionService : Service() {
         override fun onStop() { end() }
         override fun onCapturedContentVisibilityChanged(isVisible: Boolean) {
             visible = isVisible
-            synchronized(frameLock) { frameEpoch++; clearImageLocked() }
+            synchronized(frameLock) { frameEpoch++ }
         }
-        override fun onCapturedContentResize(width: Int, height: Int) {
-            resize(width, height)
-        }
+        override fun onCapturedContentResize(width: Int, height: Int) {}
     }
     private val displayListener = object : DisplayManager.DisplayListener {
         override fun onDisplayAdded(displayId: Int) {}
         override fun onDisplayRemoved(displayId: Int) {
             if (displayId == Display.DEFAULT_DISPLAY) end()
         }
-        override fun onDisplayChanged(displayId: Int) {
-            if (displayId != Display.DEFAULT_DISPLAY || ended.get()) return
-            val size = displaySize()
-            if (Build.VERSION.SDK_INT < 34) resize(size.x, size.y)
-            else if (captureWidth != size.x || captureHeight != size.y) {
-                // Wait for the projection's own resize callback; do not treat a
-                // transient rotation as a new consent or create another VD.
-                defaultDisplayScope = false
-                synchronized(frameLock) { frameEpoch++; clearImageLocked() }
-            } else defaultDisplayScope = true
-        }
+        override fun onDisplayChanged(displayId: Int) {}
     }
     private val screenOff = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             if (intent.action == Intent.ACTION_SCREEN_OFF) end()
         }
     }
+    // Keeps the consent token alive while idle (for in-app audio capture) and
+    // ends it when the user stops watching or the phone locks. No frame stream
+    // runs between on-demand samples.
     private val watch = object : Runnable {
         override fun run() {
             if (ended.get()) return
-            if (!allowed() || PhoneControl.get(applicationContext).isLocked()) { end(); return }
+            if (PhoneControl.get(applicationContext).isLocked()) { end(); return }
+            if (!allowed()) { finishIfIdle(); return }
             worker.postDelayed(this, 2000)
         }
     }
@@ -177,70 +165,49 @@ class CompanionScreenProjectionService : Service() {
             val capture = manager.getMediaProjection(code, data) ?: run { end(); return }
             projection = capture
             capture.registerCallback(projectionCallback, worker)
-            val size = displaySize()
-            if (size.x <= 0 || size.y <= 0) { end(); return }
-            captureWidth = size.x
-            captureHeight = size.y
-            defaultDisplayScope = true
-            val surface = newReader(size.x, size.y)
-            synchronized(frameLock) { reader = surface; frameEpoch++ }
-            // Exactly one createVirtualDisplay per system consent.
-            virtualDisplay = capture.createVirtualDisplay("companion-screen",
-                surface.width, surface.height, resources.configuration.densityDpi,
-                DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, surface.surface, null, worker)
-            if (!allowed()) { end(); return }
+            // The token alone is the consent: audio capture uses it directly and
+            // frames are grabbed only when a sample asks for one.
             projecting = true
             CompanionScreenBridge.changed(applicationContext)
             worker.post(watch)
         } catch (_: Exception) { end() }
     }
 
-    /** Callback lane only. Rotation reuses the same token and virtual display. */
-    private fun resize(width: Int, height: Int) {
-        if (!allowed() || width <= 0 || height <= 0) return
-        val current = virtualDisplay ?: return
-        val size = displaySize()
-        defaultDisplayScope = width == size.x && height == size.y
-        if (width == captureWidth && height == captureHeight) return
-        try {
-            val replacement = newReader(width, height)
-            synchronized(frameLock) {
-                frameEpoch++
-                clearImageLocked()
-                val old = reader
-                reader = replacement
-                try {
-                    current.setSurface(null)
-                    current.resize(replacement.width, replacement.height, resources.configuration.densityDpi)
-                    current.setSurface(replacement.surface)
-                } finally {
-                    old?.setOnImageAvailableListener(null, null)
-                    old?.close()
-                }
-                captureWidth = width
-                captureHeight = height
-            }
-        } catch (_: Exception) { end() }
+    /** Ends the token only once no on-demand frame is using it. */
+    private fun finishIfIdle() {
+        if (!allowed() && !sampleLocked) end()
     }
 
-    private fun newReader(width: Int, height: Int): ImageReader {
-        // Bound local OCR allocation while preserving the captured aspect ratio.
-        val scale = minOf(1.0, 1280.0 / maxOf(width, height))
-        val w = (width * scale).roundToInt().coerceAtLeast(1)
-        val h = (height * scale).roundToInt().coerceAtLeast(1)
-        return ImageReader.newInstance(w, h, PixelFormat.RGBA_8888, 3).also { created ->
-            created.setOnImageAvailableListener({ source ->
-                val image = try { source.acquireLatestImage() } catch (_: Exception) { null }
-                if (image != null) synchronized(frameLock) {
-                    if (!allowed() || source !== reader || !visible || !defaultDisplayScope) image.close()
-                    else {
-                        latestImage?.close()
-                        latestImage = image
-                        imageAt = System.currentTimeMillis()
-                    }
-                }
-            }, worker)
+    /** One frame for the current sample: a throwaway VirtualDisplay is created
+     * only for the grab and released right after it. */
+    private fun grabFrame(): Image? {
+        val capture = projection ?: return null
+        val size = displaySize()
+        if (size.x <= 0 || size.y <= 0) return null
+        val scale = minOf(1.0, 1280.0 / maxOf(size.x, size.y))
+        val width = (size.x * scale).roundToInt().coerceAtLeast(1)
+        val height = (size.y * scale).roundToInt().coerceAtLeast(1)
+        val display = try {
+            val created = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 2)
+            sampleReader = created
+            capture.createVirtualDisplay("companion-sample", width, height,
+                resources.configuration.densityDpi,
+                DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, created.surface, null, worker)
+                ?: run { created.close(); sampleReader = null; return null }
+        } catch (_: Exception) { sampleReader?.close(); sampleReader = null; return null }
+        sampleDisplay = display
+        val deadline = SystemClock.uptimeMillis() + 400
+        var image: Image? = null
+        while (SystemClock.uptimeMillis() < deadline && image == null) {
+            image = try { sampleReader?.acquireLatestImage() } catch (_: Exception) { null }
+            if (image == null) Thread.sleep(20)
         }
+        runCatching { display.release() }
+        sampleDisplay = null
+        sampleReader?.setOnImageAvailableListener(null, null)
+        runCatching { sampleReader?.close() }
+        sampleReader = null
+        return image
     }
 
     @Suppress("DEPRECATION")
@@ -259,8 +226,7 @@ class CompanionScreenProjectionService : Service() {
         synchronized(sampleLock) {
             validation = null
             if (Looper.myLooper() == Looper.getMainLooper()) return@synchronized status("worker_required")
-            fun live() = instance === this && projecting && allowed() && current() && visible &&
-                defaultDisplayScope && !control.isLocked()
+            fun live() = instance === this && projecting && allowed() && current() && visible && !control.isLocked()
             if (!live()) return@synchronized status("inactive")
             if (control.shownControls() != null) return@synchronized status("phone_busy")
             if (!hasUsageAccess(this)) return@synchronized status("usage_access_required")
@@ -271,9 +237,9 @@ class CompanionScreenProjectionService : Service() {
             if (lastSampleAt != Long.MIN_VALUE && now >= lastSampleAt && now - lastSampleAt < 2000)
                 return@synchronized blocked("unchanged")
             val epoch = ocr.enabledEpoch() ?: return@synchronized blocked("ocr_unavailable")
-            val frame = try { frame(app, now) } catch (_: Exception) { null }
+            val frame = try { frame(app) } catch (_: Exception) { null }
                 ?: return@synchronized status("capture_unavailable")
-            val bitmap = frame.bitmap ?: return@synchronized blocked("unchanged")
+            if (!live()) return@synchronized status("inactive")
             // The shared OCR callback polls frequently. Keep its cancellation
             // check cheap; query actual foreground identity on either side of
             // OCR, before any recognized text may leave this native method.
@@ -281,6 +247,7 @@ class CompanionScreenProjectionService : Service() {
                 synchronized(frameLock) { frameEpoch == frame.epoch }
             fun stillCurrent() = fastCurrent() && currentApplication(this) == app &&
                 permitted(control, excluded, app.packageName)
+            val bitmap = frame.bitmap ?: return@synchronized status("capture_unavailable")
             try {
                 if (!stillCurrent()) return@synchronized status("changed")
                 val deadline = SystemClock.uptimeMillis() + 3500
@@ -309,40 +276,41 @@ class CompanionScreenProjectionService : Service() {
             } finally { bitmap.recycle() }
         }
 
-    private fun frame(app: AppIdentity, now: Long): Frame? = synchronized(frameLock) {
-        val image = latestImage ?: return@synchronized null
-        if (imageAt < app.at || !visible || !defaultDisplayScope) return@synchronized null
-        val grid = grid(image)
-        if (blank(grid)) return@synchronized null
-        val due = changes.changed(grid, now, sampledEpoch != frameEpoch || sampledApp != app)
-        Frame(frameEpoch, grid, if (due) bitmap(image) else null)
+    /** One real frame for this sample: no stream is kept between samples. */
+    private fun frame(app: AppIdentity): Frame? {
+        sampleLocked = true
+        try {
+            val image = try { grabFrame() } catch (_: Exception) { null } ?: return null
+            val grid = grid(image)
+            if (blank(grid)) { runCatching { image.close() }; return null }
+            val epoch = synchronized(frameLock) {
+                if (!visible) return null
+                frameEpoch++
+                frameEpoch
+            }
+            return Frame(epoch, grid, bitmap(image)).also { runCatching { image.close() } }
+        } finally {
+            sampleLocked = false
+        }
     }
 
     private fun finish(sampleId: String) = synchronized(sampleLock) {
         val read = validation?.takeIf { it.id == sampleId } ?: return@synchronized
         validation = null
-        sampledApp = read.app
-        sampledEpoch = read.epoch
         lastSampleAt = SystemClock.uptimeMillis()
-        changes.read(read.grid, lastSampleAt)
     }
 
     private fun validate(control: PhoneControl, excluded: Set<String>, pkg: String): Boolean = synchronized(sampleLock) {
         if (Looper.myLooper() == Looper.getMainLooper()) return@synchronized false
         val previous = validation ?: return@synchronized false
-        fun live() = instance === this && projecting && allowed() && visible && defaultDisplayScope &&
+        fun live() = instance === this && projecting && allowed() && visible &&
             !control.isLocked() && control.shownControls() == null
         val now = SystemClock.uptimeMillis()
         if (!live() || previous.app.packageName != pkg || now < previous.at || now - previous.at > 60000 ||
             !permitted(control, excluded, pkg) || currentApplication(this) != previous.app) return@synchronized false
-        val same = try {
-            synchronized(frameLock) {
-                val image = latestImage
-                image != null && imageAt >= previous.app.at && frameEpoch == previous.epoch &&
-                    grid(image).contentEquals(previous.grid)
-            }
-        } catch (_: Exception) { false }
-        same && live() && currentApplication(this) == previous.app && permitted(control, excluded, pkg)
+        // No frame stream exists between samples, so the same foreground app
+        // and consent are the ongoing evidence.
+        live() && currentApplication(this) == previous.app && permitted(control, excluded, pkg)
     }
 
     private fun grid(image: Image): ByteArray {
@@ -382,37 +350,33 @@ class CompanionScreenProjectionService : Service() {
         return Bitmap.createBitmap(colors, image.width, image.height, Bitmap.Config.ARGB_8888)
     }
 
-    private fun clearImageLocked() {
-        val image = latestImage
-        latestImage = null
-        imageAt = 0
-        runCatching { image?.close() }
-    }
-
     private fun end() {
         if (!ended.compareAndSet(false, true)) return
         projecting = false
         CompanionScreenBridge.captureEnded(applicationContext, generation)
         if (instance === this) instance = null
-        worker.post {
-            worker.removeCallbacks(watch)
-            runCatching { virtualDisplay?.release() }
-            virtualDisplay = null
-            synchronized(frameLock) {
-                frameEpoch++
-                clearImageLocked()
-                runCatching { reader?.setOnImageAvailableListener(null, null) }
-                runCatching { reader?.close() }
-                reader = null
+        // A sample in flight may still be reading its one frame; release the
+        // token only after it finishes (bounded wait).
+        var waited = 0
+        val release = object : Runnable {
+            override fun run() {
+                if (sampleLocked && waited < 40) { waited++; worker.postDelayed(this, 50); return }
+                worker.removeCallbacks(watch)
+                runCatching { sampleDisplay?.release() }
+                sampleDisplay = null
+                runCatching { sampleReader?.setOnImageAvailableListener(null, null) }
+                runCatching { sampleReader?.close() }
+                sampleReader = null
+                projection?.let { capture ->
+                    runCatching { capture.unregisterCallback(projectionCallback) }
+                    runCatching { capture.stop() }
+                }
+                projection = null
+                thread.quitSafely()
+                main.post { stopSelf() }
             }
-            projection?.let { capture ->
-                runCatching { capture.unregisterCallback(projectionCallback) }
-                runCatching { capture.stop() }
-            }
-            projection = null
-            thread.quitSafely()
-            main.post { stopSelf() }
         }
+        worker.post(release)
     }
 
     override fun onDestroy() {
@@ -448,6 +412,14 @@ class CompanionScreenProjectionService : Service() {
         }
 
         fun foregroundPackage(context: Context): String? = currentApplication(context)?.packageName
+
+        /** The live MediaProjection token, shared with in-app audio capture only. */
+        fun projection(context: Context): MediaProjection? {
+            val service = instance ?: return null
+            if (service.applicationContext.packageName != context.applicationContext.packageName) return null
+            if (!service.projecting || !service.allowed()) return null
+            return service.projection
+        }
 
         fun permitsCurrent(context: Context, control: PhoneControl, excluded: Set<String>, pkg: String): Boolean =
             instance?.takeIf { it.applicationContext.packageName == context.applicationContext.packageName }

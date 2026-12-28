@@ -188,5 +188,50 @@
   },
   "voiceGuardModelBlockedNote": "上次用这个模型时本机崩溃，已停用（不影响通话）。删除后重新下载再试。",
   "voiceGuardBlockedVoiceprint": "已拦下：这声音不像你本人（声纹不符）",
-  "voiceGuardBlockedSpoof": "已拦下：像是 AI 合成的语音"
+  "voiceGuardBlockedSpoof": "已拦下：像是 AI 合成的语音",
+  "voiceGuardEnvModelName": "环境音识别模型",
+  "voiceGuardEnvModelPurpose": "听出你周围的声音（音乐、车辆、人群、导航播报……），让伙伴知道你在什么环境里。",
+  "speechCallAmbient": "环境音：{sounds}",
+  "@speechCallAmbient": {
+    "placeholders": {
+      "sounds": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceprintEnrollTitle": "录入声纹",
+  "voiceprintEnrollHint": "找个安静的地方，每句说 3～5 秒。录 3～5 句，每句点一下开始、说完再点一下结束。",
+  "voiceprintEnrollSpeak": "点一下，说第 {n} 句",
+  "@voiceprintEnrollSpeak": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceprintEnrollStop": "说完了，结束这一句",
+  "voiceprintEnrollRecording": "正在录第 {n} 句…",
+  "@voiceprintEnrollRecording": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceprintEnrollRecorded": "已录 {n} 句",
+  "@voiceprintEnrollRecorded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceprintEnrollSave": "保存声纹",
+  "voiceprintEnrollClear": "清除声纹",
+  "voiceprintEnrollSaved": "已保存声纹",
+  "voiceprintEnrollFailed": "这一句没听清，再说一次",
+  "voiceprintEnrollTooShort": "说得太短了，每句至少 3 秒",
+  "voiceprintEnrollMinSamples": "至少录 3 句才能保存",
+  "voiceprintEnrollNeedModel": "先下载「声纹模型」再来录入",
+  "voiceprintEnrollNeedPermission": "需要麦克风权限才能录入"
 }

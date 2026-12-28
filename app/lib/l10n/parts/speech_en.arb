@@ -188,5 +188,50 @@
   },
   "voiceGuardModelBlockedNote": "The model crashed on this phone and is off (calls still work). Delete and download again to retry.",
   "voiceGuardBlockedVoiceprint": "Blocked: this voice isn't yours (voiceprint mismatch)",
-  "voiceGuardBlockedSpoof": "Blocked: this sounds like a synthetic voice"
+  "voiceGuardBlockedSpoof": "Blocked: this sounds like a synthetic voice",
+  "voiceGuardEnvModelName": "Sound scene model",
+  "voiceGuardEnvModelPurpose": "Works out what is around you (music, traffic, voices, a navigation voice...) so she knows where you are.",
+  "speechCallAmbient": "Around: {sounds}",
+  "@speechCallAmbient": {
+    "placeholders": {
+      "sounds": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceprintEnrollTitle": "Enroll voiceprint",
+  "voiceprintEnrollHint": "Find a quiet spot and say 3–5 sentences of 3–5 seconds each. Tap to start each one and tap again when done.",
+  "voiceprintEnrollSpeak": "Tap to say sentence {n}",
+  "@voiceprintEnrollSpeak": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceprintEnrollStop": "Done, stop this one",
+  "voiceprintEnrollRecording": "Recording sentence {n}…",
+  "@voiceprintEnrollRecording": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceprintEnrollRecorded": "{n} recorded",
+  "@voiceprintEnrollRecorded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceprintEnrollSave": "Save voiceprint",
+  "voiceprintEnrollClear": "Clear voiceprint",
+  "voiceprintEnrollSaved": "Voiceprint saved",
+  "voiceprintEnrollFailed": "Couldn't hear that clearly, try again",
+  "voiceprintEnrollTooShort": "Too short — at least 3 seconds each",
+  "voiceprintEnrollMinSamples": "Record at least 3 sentences to save",
+  "voiceprintEnrollNeedModel": "Download the voiceprint model first",
+  "voiceprintEnrollNeedPermission": "Microphone permission is needed to enroll"
 }
