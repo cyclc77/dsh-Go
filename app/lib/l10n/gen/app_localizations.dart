@@ -18929,6 +18929,18 @@ abstract class L10n {
   /// **'看不到屏幕，点开授权'**
   String get companionScreenStatusBlind;
 
+  /// No description provided for @companionScreenGranted.
+  ///
+  /// In zh, this message translates to:
+  /// **'已授权'**
+  String get companionScreenGranted;
+
+  /// No description provided for @companionScreenProjectionNotGranted.
+  ///
+  /// In zh, this message translates to:
+  /// **'未授权，点一下允许录屏'**
+  String get companionScreenProjectionNotGranted;
+
   /// No description provided for @companionScreenStatusAway.
   ///
   /// In zh, this message translates to:

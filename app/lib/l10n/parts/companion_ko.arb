@@ -733,6 +733,8 @@
   "companionScreenStatusOff": "꺼짐",
   "companionScreenStatusWatching": "보는 중 · {frequency}",
   "companionScreenStatusBlind": "화면이 보이지 않아요. 눌러서 권한을 허용해 주세요",
+  "companionScreenGranted": "허용됨",
+  "companionScreenProjectionNotGranted": "허용되지 않음 — 눌러서 화면 녹화 허용",
   "companionScreenStatusAway": "먼저 '항상 곁에 있기'를 켜 주세요",
   "companionScreenVision": "화면 이미지도 함께 보기",
   "companionScreenVisionHint": "텍스트뿐만 아니라 화면 이미지와 최근 대화 몇 마디를 이미지 인식 모델로 보내 자연스럽게 대화를 이어 가요. 전송 전 기기에서 개인정보를 검사하며 이미지는 저장하지 않아요.",

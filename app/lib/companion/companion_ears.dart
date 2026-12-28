@@ -86,6 +86,8 @@ class CompanionEars {
   bool _running = false;
   bool _busy = false;
   bool _pausedForOwnVoice = false;
+  bool _playbackOn = true;
+  bool _micOn = true;
   bool _disposed = false;
   String? _error;
   String? _lastPlaybackText;
@@ -123,6 +125,8 @@ class CompanionEars {
   Future<void> start({bool playback = true, bool mic = true, double micThreshold = -45}) async {
     if (_disposed || _running) return;
     _running = true;
+    _playbackOn = playback;
+    _micOn = mic;
     threshold.value = micThreshold;
     _error = null;
     _lines.clear();
@@ -153,6 +157,14 @@ class CompanionEars {
     }
     _subscription ??= _events.receiveBroadcastStream().listen(_onEvent, onError: (Object _) {});
     await _startNative(playback: playback, mic: mic);
+  }
+
+  /// 「多久开口=实时」才开内录（手机里在播的声音）；其它档只听麦克风。
+  Future<void> setPlaybackEnabled(bool on) async {
+    if (_playbackOn == on) return;
+    _playbackOn = on;
+    if (!_running || _disposed) return;
+    await _startNative(playback: on, mic: _micOn);
   }
 
   /// 三档门槛即时生效：原生只重启麦克风路，内录不动；没在听则下次 start 用新值。

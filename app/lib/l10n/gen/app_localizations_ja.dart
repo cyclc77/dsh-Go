@@ -10281,6 +10281,12 @@ class L10nJa extends L10n {
   String get companionScreenStatusBlind => '画面が見えません。タップして許可してください';
 
   @override
+  String get companionScreenGranted => '許可済み';
+
+  @override
+  String get companionScreenProjectionNotGranted => '未許可 — タップして画面録画を許可';
+
+  @override
   String get companionScreenStatusAway => '先に「いつもそばに」をオンにしてください';
 
   @override

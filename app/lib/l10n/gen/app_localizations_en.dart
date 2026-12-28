@@ -10770,6 +10770,12 @@ class L10nEn extends L10n {
   String get companionScreenStatusBlind => 'Can’t see the screen — tap to allow';
 
   @override
+  String get companionScreenGranted => 'Granted';
+
+  @override
+  String get companionScreenProjectionNotGranted => 'Not granted — tap to allow screen recording';
+
+  @override
   String get companionScreenStatusAway => 'Turn on “Stay with me” first';
 
   @override

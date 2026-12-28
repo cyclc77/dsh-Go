@@ -1198,6 +1198,8 @@
     }
   },
   "companionScreenStatusBlind": "Can’t see the screen — tap to allow",
+  "companionScreenGranted": "Granted",
+  "companionScreenProjectionNotGranted": "Not granted — tap to allow screen recording",
   "companionScreenStatusAway": "Turn on “Stay with me” first",
   "companionScreenVision": "Look at pictures too",
   "companionScreenVisionHint": "Sends the picture, not just the text, to a model that can see images, with your last few messages so she can follow along. Checked for private content on the phone first; never saved.",

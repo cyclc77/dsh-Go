@@ -6271,6 +6271,11 @@
   "companionScreenChattyHint": "多陪你聊几句",
   "companionScreenLive": "实时",
   "companionScreenLiveHint": "一直跟着看，一分钟能说好几句，花费也最多",
+  "companionScreenMicThreshold": "麦克风门槛",
+  "companionScreenMicThresholdHint": "低于门槛的声音不采集；外放漏音被当成你说话时调高一档",
+  "companionScreenMicSensitive": "灵敏",
+  "companionScreenMicStandard": "标准",
+  "companionScreenMicQuiet": "抗干扰",
   "companionScreenPerHour": "每小时最多说几句",
   "companionScreenPerHourNone": "不限",
   "companionScreenPerHourCount": "{count} 句",
@@ -18345,7 +18350,8 @@
     }
   },
   "voiceprintEnrollTitle": "录入声纹",
-  "voiceprintEnrollHint": "找个安静的地方，每句说 3～5 秒。录 3～5 句，每句点一下开始、说完再点一下结束。",
+  "voiceprintEnrollHint": "找个安静的地方，用平时说话的语气和语速，每句说 3～5 秒。建议读不同的句子（如自我介绍、日常对话、念一段文字），不要每句都说一样的话。录 3～5 句，每句点一下开始、说完再点一下结束。",
+  "voiceprintEnrollGuide": "录入小贴士：用你平时打电话的语气说话，不要刻意压低或抬高声音。每句内容不同效果更好——可以念一句诗、说一句日常话、问一个问题。",
   "voiceprintEnrollSpeak": "点一下，说第 {n} 句",
   "@voiceprintEnrollSpeak": {
     "placeholders": {
@@ -18379,6 +18385,11 @@
   "voiceprintEnrollMinSamples": "至少录 3 句才能保存",
   "voiceprintEnrollNeedModel": "先下载「声纹模型」再来录入",
   "voiceprintEnrollNeedPermission": "需要麦克风权限才能录入",
+  "voiceGuardVoiceprintLevel": "声纹灵敏度",
+  "voiceGuardVoiceprintLevelHint": "宽松：少拦本人，可能放过相似声音；标准：平衡；严格：多拦他人，可能误拦本人",
+  "voiceGuardVoiceprintLevelLoose": "宽松",
+  "voiceGuardVoiceprintLevelStandard": "标准",
+  "voiceGuardVoiceprintLevelStrict": "严格",
   "starPromptTitle": "{hours, plural, =0{本鱼已经在 DSH Go 里陪你半个小时啦⁠~} =1{本鱼已经在 DSH Go 里陪你一个小时啦⁠~} other{本鱼已经在 DSH Go 里陪你 {hours} 个小时啦⁠~}}",
   "@starPromptTitle": {
     "description": "The star prompt's first line. hours is the whole hours of use so far, rounded down; 0 is half an hour (the first ask comes after 30 minutes). The word joiner keeps the ~ on the line of the word before it.",

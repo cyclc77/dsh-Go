@@ -10307,6 +10307,12 @@ class L10nKo extends L10n {
   String get companionScreenStatusBlind => '화면이 보이지 않아요. 눌러서 권한을 허용해 주세요';
 
   @override
+  String get companionScreenGranted => '허용됨';
+
+  @override
+  String get companionScreenProjectionNotGranted => '허용되지 않음 — 눌러서 화면 녹화 허용';
+
+  @override
   String get companionScreenStatusAway => '먼저 \'항상 곁에 있기\'를 켜 주세요';
 
   @override

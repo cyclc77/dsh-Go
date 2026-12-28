@@ -916,14 +916,16 @@ void main() {
 
       await returnFromSettings(true);
       expect(find.text(l10n.companionScreenSwitch), findsOneWidget);
-      final correctOnReturn = grant.evaluate().isEmpty && projection.evaluate().isEmpty;
+      // 权限两行常显，授权与否看副标题：无障碍已授权时出现「已授权」。
+      final correctOnReturn = find.text(l10n.companionScreenGranted).evaluate().isNotEmpty &&
+          projection.evaluate().isNotEmpty;
       final readOnReturn = reads > beforeReturn;
       Navigator.of(tester.element(find.text(l10n.companionScreenSwitch))).pop();
       await _settle(tester);
       await openScreen();
       await _notesVisible(tester, find.text(l10n.companionScreenSwitch));
-      expect(grant, findsNothing);
-      expect(projection, findsNothing);
+      expect(grant, findsOneWidget);
+      expect(projection, findsOneWidget);
       await returnFromSettings(false);
       final correctOnRevocation = grant.evaluate().isNotEmpty && projection.evaluate().isNotEmpty;
       Navigator.of(tester.element(find.text(l10n.companionScreenSwitch))).pop();
@@ -950,7 +952,7 @@ void main() {
       access = true;
       await pushStatus(true); // Android bound the service after the resume read.
       await _settle(tester);
-      final lateBindRefreshed = reads > beforeHint && grant.evaluate().isEmpty && projection.evaluate().isEmpty;
+      final lateBindRefreshed = reads > beforeHint && find.text(l10n.companionScreenGranted).evaluate().isNotEmpty;
       final afterHint = reads;
       await pushStatus(true);
       expect(reads, afterHint, reason: 'unchanged service status does not trigger another read');

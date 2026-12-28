@@ -170,7 +170,10 @@ class CompanionScreenBridge(context: Context, private val control: PhoneControl,
         val sampleId = UUID.randomUUID().toString()
         latest = null
         val service = PhoneA11yService.instance
-        val result = if (service != null) service.companionScreenSample(control, shared.excluded, ::live, sampleId, image)
+        // 「多久开口=实时」才录屏优先（可听声音）；其它档无障碍优先、不开内录。
+        val live = shared.liveFrequency
+        val accessibilityUsed = service != null && !(live && CompanionScreenProjectionService.running)
+        val result = if (accessibilityUsed) service!!.companionScreenSample(control, shared.excluded, ::live, sampleId, image)
             else CompanionScreenProjectionService.sample(app, control, shared.excluded, ::live, sampleId)
         if (!live()) return status("inactive")
         if (result["status"] != "observed") {
@@ -180,14 +183,14 @@ class CompanionScreenBridge(context: Context, private val control: PhoneControl,
             return result
         }
         val pkg = result["package_name"] as? String ?: return status("unknown_application")
-        val lease = ScreenSampleLease(sampleId, generation, System.currentTimeMillis(), pkg, service)
+        val lease = ScreenSampleLease(sampleId, generation, System.currentTimeMillis(), pkg, if (accessibilityUsed) service else null)
         latest = lease
         val observedAt = (result["observed_at_ms"] as Number).toLong()
         main.post { if (!closed) shared.observed(observedAt, generation) }
         // UsageEvents/OCR do not establish all pixel sources without a11y.
         // Projection still supplies a text-only observation; the on-demand
         // frame it grabs is the OCR source, not an exported picture.
-        return result + mapOf("sample_id" to lease.id) + if (image && service == null)
+        return result + mapOf("sample_id" to lease.id) + if (image && !accessibilityUsed)
             mapOf("image" to null, "image_status" to "source_metadata_unavailable") else emptyMap()
     }
 
@@ -288,6 +291,8 @@ private class ScreenSettings(private val app: Context) {
         private set
     private var residentOwner: Any? = null
     private var frequency = prefs.getString("frequency", "normal")!!
+    /** 「多久开口=实时」才录屏优先（可同时听声音）。 */
+    val liveFrequency: Boolean get() = frequency == "live"
     // The person's limit on lines an hour; 0, the default, is none. Every configure saved
     // the old defaults 6 and 12 before anyone could choose, so those copies read as none too.
     private var seriousPerHour = prefs.getInt("serious_per_hour", 0).takeUnless { it == 6 || it == 12 } ?: 0

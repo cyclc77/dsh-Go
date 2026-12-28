@@ -11245,6 +11245,12 @@ class L10nRu extends L10n {
   String get companionScreenStatusBlind => 'Не видит экран — нажми, чтобы разрешить';
 
   @override
+  String get companionScreenGranted => 'Разрешено';
+
+  @override
+  String get companionScreenProjectionNotGranted => 'Не разрешено — нажми, чтобы разрешить запись экрана';
+
+  @override
   String get companionScreenStatusAway => 'Сначала включи «Она всегда рядом»';
 
   @override

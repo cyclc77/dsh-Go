@@ -733,6 +733,8 @@
   "companionScreenStatusOff": "Desactivado",
   "companionScreenStatusWatching": "Mirando · {frequency}",
   "companionScreenStatusBlind": "No puede ver la pantalla; toca para autorizar",
+  "companionScreenGranted": "Concedido",
+  "companionScreenProjectionNotGranted": "Sin permiso — toca para permitir la grabación de pantalla",
   "companionScreenStatusAway": "Activa primero «Siempre contigo»",
   "companionScreenVision": "Ver también imágenes",
   "companionScreenVisionHint": "Además del texto, envía la imagen junto con tus últimos mensajes a un modelo con visión para que siga el hilo. Se revisa privacidad en el teléfono antes de enviar; nunca se guarda.",

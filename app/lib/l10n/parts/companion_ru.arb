@@ -733,6 +733,8 @@
   "companionScreenStatusOff": "Выкл",
   "companionScreenStatusWatching": "Смотрит · {frequency}",
   "companionScreenStatusBlind": "Не видит экран — нажми, чтобы разрешить",
+  "companionScreenGranted": "Разрешено",
+  "companionScreenProjectionNotGranted": "Не разрешено — нажми, чтобы разрешить запись экрана",
   "companionScreenStatusAway": "Сначала включи «Она всегда рядом»",
   "companionScreenVision": "Смотреть и картинки",
   "companionScreenVisionHint": "Отправляет модели с поддержкой изображений не только текст, но и картинку вместе с последними репликами. Сначала проверяется на приватные данные на телефоне; не сохраняется.",

@@ -10264,6 +10264,12 @@ class L10nZh extends L10n {
   String get companionScreenStatusBlind => '看不到屏幕，点开授权';
 
   @override
+  String get companionScreenGranted => '已授权';
+
+  @override
+  String get companionScreenProjectionNotGranted => '未授权，点一下允许录屏';
+
+  @override
   String get companionScreenStatusAway => '要先打开「她一直在」';
 
   @override

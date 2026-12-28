@@ -733,6 +733,8 @@
   "companionScreenStatusOff": "オフ",
   "companionScreenStatusWatching": "視聴中 · {frequency}",
   "companionScreenStatusBlind": "画面が見えません。タップして許可してください",
+  "companionScreenGranted": "許可済み",
+  "companionScreenProjectionNotGranted": "未許可 — タップして画面録画を許可",
   "companionScreenStatusAway": "先に「いつもそばに」をオンにしてください",
   "companionScreenVision": "画像も見る",
   "companionScreenVisionHint": "テキストだけでなく画面画像も直近の数メッセージと一緒に画像対応モデルへ送り、会話がつながるようにします。送信前に端末上でプライバシー検査を行い、画像は保存されません。",

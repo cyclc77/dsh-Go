@@ -337,6 +337,8 @@ class CompanionScreenObserver {
         ? state.value['vision_status'] ?? 'unchecked'
         : 'unchecked';
     _pace.frequency = next['frequency'] as String? ?? 'normal';
+    // 「多久开口=实时」才开内录（手机里在播的声音）；其它档只听麦克风。
+    if (ears != null) unawaited(ears!.setPlaybackEnabled(next['frequency'] == 'live'));
     state.value = Map<String, Object?>.unmodifiable(next);
     _scheduleMuteEnd();
   }

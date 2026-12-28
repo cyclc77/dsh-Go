@@ -203,7 +203,10 @@ class CompanionAlwaysOnOwner {
     unawaited(() async {
       final threshold = await CompanionEars.savedMicThreshold();
       if (_closed || generation != _generation) return;
-      await _ears.start(micThreshold: threshold);
+      await _ears.start(
+        micThreshold: threshold,
+        playback: _screen.state.value['frequency'] == 'live',
+      );
     }());
     _changed();
   }

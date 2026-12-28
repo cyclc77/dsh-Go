@@ -3944,7 +3944,6 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
             final l10n = sheet.l10n;
             final enabled = state['enabled'] == true;
             final accessibility = state['accessibility'] == true;
-            final canSee = accessibility || state['projection_active'] == true;
             final mutedUntil = companionScreenMutedUntil(state);
             final visionEnabled = state['vision_enabled'] == true;
             final visionSelection = ModelSelection.fromJson(state['vision_selection']);
@@ -3990,16 +3989,21 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
                               child: Text(l10n.companionScreenUnmute),
                             ),
                           ),
-                        if (enabled && !canSee) ...[
+                        if (enabled) ...[
                           SettingsTile(
                             tinted: false,
                             title: l10n.companionScreenOpenAccessibility,
-                            subtitle: l10n.companionScreenOpenAccessibilityHint,
+                            subtitle: accessibility
+                                ? l10n.companionScreenGranted
+                                : l10n.companionScreenOpenAccessibilityHint,
                             onTap: () => unawaited(ref.read(phoneProvider.notifier).openAccessibilitySettings()),
                           ),
                           SettingsTile(
                             tinted: false,
                             title: l10n.companionScreenAllowProjection,
+                            subtitle: state['projection_active'] == true
+                                ? l10n.companionScreenGranted
+                                : l10n.companionScreenProjectionNotGranted,
                             onTap: () => send(screen.requestProjection()),
                           ),
                         ],

@@ -10906,6 +10906,12 @@ class L10nEs extends L10n {
   String get companionScreenStatusBlind => 'No puede ver la pantalla; toca para autorizar';
 
   @override
+  String get companionScreenGranted => 'Concedido';
+
+  @override
+  String get companionScreenProjectionNotGranted => 'Sin permiso — toca para permitir la grabación de pantalla';
+
+  @override
   String get companionScreenStatusAway => 'Activa primero «Siempre contigo»';
 
   @override
