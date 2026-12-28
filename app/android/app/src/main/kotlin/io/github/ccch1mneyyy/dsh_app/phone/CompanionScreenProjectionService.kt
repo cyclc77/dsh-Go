@@ -178,35 +178,46 @@ class CompanionScreenProjectionService : Service() {
         if (!allowed() && !sampleLocked) end()
     }
 
-    /** One frame for the current sample: a throwaway VirtualDisplay is created
-     * only for the grab and released right after it. */
-    private fun grabFrame(): Image? {
-        val capture = projection ?: return null
+    /** One VirtualDisplay per projection consent: a second createVirtualDisplay on the
+     * same MediaProjection is consent reuse (targetSdk<34), and the system re-opens the
+     * consent dialog instead of refusing it. */
+    private fun ensureSampleDisplay(): Boolean {
+        if (sampleDisplay != null && sampleReader != null) return true
+        val capture = projection ?: return false
         val size = displaySize()
-        if (size.x <= 0 || size.y <= 0) return null
+        if (size.x <= 0 || size.y <= 0) return false
         val scale = minOf(1.0, 1280.0 / maxOf(size.x, size.y))
         val width = (size.x * scale).roundToInt().coerceAtLeast(1)
         val height = (size.y * scale).roundToInt().coerceAtLeast(1)
-        val display = try {
-            val created = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 2)
-            sampleReader = created
-            capture.createVirtualDisplay("companion-sample", width, height,
+        return try {
+            val reader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 2)
+            val display = capture.createVirtualDisplay("companion-sample", width, height,
                 resources.configuration.densityDpi,
-                DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, created.surface, null, worker)
-                ?: run { created.close(); sampleReader = null; return null }
-        } catch (_: Exception) { sampleReader?.close(); sampleReader = null; return null }
-        sampleDisplay = display
+                DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, reader.surface, null, worker)
+            if (display == null) {
+                reader.close()
+                false
+            } else {
+                sampleReader = reader
+                sampleDisplay = display
+                true
+            }
+        } catch (_: Exception) {
+            sampleReader?.close()
+            sampleReader = null
+            false
+        }
+    }
+
+    /** One frame for the current sample, taken from the persistent sample display. */
+    private fun grabFrame(): Image? {
+        if (!ensureSampleDisplay()) return null
         val deadline = SystemClock.uptimeMillis() + 400
         var image: Image? = null
         while (SystemClock.uptimeMillis() < deadline && image == null) {
             image = try { sampleReader?.acquireLatestImage() } catch (_: Exception) { null }
             if (image == null) Thread.sleep(20)
         }
-        runCatching { display.release() }
-        sampleDisplay = null
-        sampleReader?.setOnImageAvailableListener(null, null)
-        runCatching { sampleReader?.close() }
-        sampleReader = null
         return image
     }
 
