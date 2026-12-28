@@ -124,3 +124,43 @@ List<String> voiceGuardEnvClassNames(String csv) {
   }
   return names;
 }
+
+// YAMNet 人声相关类（AudioSet ontology）：对方说话时这些分最高，不是环境声。
+const _envSpeechClasses = {
+  'Speech', 'Conversation', 'Narration, monologue', 'Babbling',
+  'Speech synthesizer', 'Male speech, man speaking',
+  'Female speech, woman speaking', 'Child speech, kid speaking',
+};
+
+// 无信息量的泛类：几乎任何声音都触发，报出来等于没说。
+const _envGenericClasses = {'Sound effect', 'Silence'};
+
+/// 从 YAMNet top-5 里挑出值得报的环境声标签（最多 [limit] 个）。
+///
+/// 人声主导（top-1 是人声且 ≥0.5）时返回空——对方在说话，不报环境声，
+/// 避免把 "Music" 等旁生类误当环境声。否则过滤人声类与泛类，
+/// 只留 score ≥ [threshold] 的前 [limit] 个非人声标签。
+List<String> voiceGuardPickAmbient(
+  List<VoiceGuardEnvTag> tags,
+  List<String> names, {
+  double threshold = 0.4,
+  int limit = 2,
+}) {
+  if (tags.isEmpty || names.isEmpty) return const [];
+  final top = tags.first;
+  if (top.index < names.length &&
+      _envSpeechClasses.contains(names[top.index]) &&
+      top.score >= 0.5) {
+    return const [];
+  }
+  final picked = <String>[];
+  for (final tag in tags) {
+    if (tag.score < threshold || tag.index >= names.length) continue;
+    final name = names[tag.index];
+    if (_envSpeechClasses.contains(name) || _envGenericClasses.contains(name)) continue;
+    if (picked.contains(name)) continue;
+    picked.add(name);
+    if (picked.length == limit) break;
+  }
+  return picked;
+}

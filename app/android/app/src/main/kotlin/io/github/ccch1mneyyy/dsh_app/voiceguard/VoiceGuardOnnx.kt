@@ -88,11 +88,13 @@ class VoiceGuardOnnxPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
 
     /**
      * YAMNet 环境音: the top-5 (index, score) over 0.975 s windows (16 kHz,
-     * 15600 samples, each class's max over all windows). Null when the wav or
-     * the model cannot be used.
+     * 15600 samples, each class's max over all windows). Only windows with
+     * actual audio are scored — zero-padded tail windows would let Silence
+     * dominate. Null when the wav or the model cannot be used.
      */
     private fun envTags(path: String, wav: ByteArray): List<Map<String, Any>>? {
         val samples = pcm16(wav) ?: return null
+        if (samples.isEmpty()) return null
         val session = ensure(path)
         val inputName = session.inputNames.first()
         val shape = (session.inputInfo[inputName]?.info as? TensorInfo)?.shape
@@ -101,7 +103,7 @@ class VoiceGuardOnnxPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         val scores = FloatArray(521)
         var windows = 0
         var offset = 0
-        while (windows < 8) {
+        while (windows < 8 && offset < samples.size) {
             val input = FloatBuffer.allocate(15600)
             for (i in 0 until 15600) {
                 val at = offset + i
@@ -126,7 +128,6 @@ class VoiceGuardOnnxPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
             }
             windows++
             offset += 15600
-            if (offset >= samples.size) break
         }
         if (windows == 0) return null
         return (0 until 521).sortedByDescending { scores[it] }.take(5).map {

@@ -302,15 +302,13 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> with WidgetsBindi
     }
     final names = _envNames;
     if (names == null) return;
-    final picked = <String>[];
-    for (final tag in tags) {
-      if (tag.score < 0.3 || tag.index >= names.length) continue;
-      final name = names[tag.index];
-      if (name == 'Speech' || name == 'Conversation' || picked.contains(name)) continue;
-      picked.add(name);
-      if (picked.length == 3) break;
+    final picked = voiceGuardPickAmbient(tags, names);
+    if (picked.isEmpty) {
+      // 人声主导或无显著环境声：清掉旧标签，避免残留误导。
+      if (_ambientLabel != null && mounted) setState(() => _ambientLabel = null);
+      _call.setAmbient(null);
+      return;
     }
-    if (picked.isEmpty) return;
     final label = appL10n.speechCallAmbient(picked.join('、'));
     if (!mounted) return;
     setState(() => _ambientLabel = label);
