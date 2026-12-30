@@ -20,7 +20,8 @@ import kotlin.math.sqrt
  * 伙伴耳朵的采集段：内录（AudioPlaybackCapture，复用一次性 MediaProjection 令牌）
  * 与麦克风两种来源，能量 VAD 切成 16 kHz / 单声道 / 16-bit WAV 段。
  *
- * VAD：噪声基线取近 3 s 的 P90 + 8 dB 余量（下限 [minLevelDb]），
+ * VAD：麦克风用近 3 s 的 P90 噪声基线 + 8 dB 余量（下限 [minLevelDb]）；
+ * 内录是持续媒体声（P90 贴着播放电平），只认绝对下限 [minLevelDb]。
  * 200 ms 预卷、900 ms 拖尾、12 s 段上限、240 ms 最短段。
  * 时间戳用 System.currentTimeMillis()，与 Dart 侧同一时钟。
  */
@@ -135,7 +136,9 @@ class CompanionAudioCapture(
                 while (history.size > HISTORY_FRAMES) history.removeFirst()
                 val sorted = history.sorted()
                 val p90 = sorted[(sorted.size * 9 / 10).coerceAtMost(sorted.size - 1)]
-                val threshold = max(minLevelDb, p90 + 8.0)
+                // 麦克风听的是间歇人声，用近 3 s 的 P90 噪声基线 + 8 dB 余量；
+                // 内录听的是持续播放的媒体声，P90 贴着播放电平，+8 dB 永远够不着。
+                val threshold = if (mode is Mode.Playback) minLevelDb else max(minLevelDb, p90 + 8.0)
                 val voice = db >= threshold
                 if (voice) {
                     if (segment == null) {

@@ -1177,6 +1177,8 @@
   "companionScreenSwitch": "Let her watch with you",
   "companionScreenNeedsAccess": "Turn on phone control's accessibility service first, or let her record the screen",
   "companionScreenAllowProjection": "Allow screen recording",
+  "companionScreenProjectionPrompt": "Open screen capture permission",
+  "companionScreenProjectionPromptHint": "How often she speaks is on Live: without screen-capture permission the phone's own audio cannot be heard. Tap to grant.",
   "companionScreenOpenAccessibility": "Turn on accessibility (recommended)",
   "companionScreenOpenAccessibilityHint": "Reads the screen better and can see pictures",
   "companionScreenMuted": "Quiet until {time}",

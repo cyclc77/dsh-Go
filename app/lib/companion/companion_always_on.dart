@@ -7,13 +7,17 @@ import 'package:flutter/services.dart';
 import '../l10n/l10n.dart';
 import '../pets/overlay_channel.dart';
 import '../speech/speech_settings.dart' show companionEffectiveVoiceProvider;
+import '../speech/voice_cloud.dart' show callRecognizerProvider;
 
 import '../state/android_features.dart' show operatingSystemProvider;
 import '../state/companion_agent_state.dart';
 import '../state/models_state.dart' show modelSelectionScopeProvider;
 import '../state/phone_state.dart' show phoneChannelProvider;
 import '../state/notify_state.dart' show callChatProvider;
+import '../state/screen_asr_model_state.dart' show screenAsrInstalledStore;
+import '../state/screen_asr_settings.dart';
 import '../state/streaming_asr_model_state.dart' show streamingAsrModelStoreProvider;
+import '../voice/offline_asr.dart' show OfflineAsr, OfflineAsrModel, wavPcm16;
 import 'companion_agent.dart';
 import 'companion_agent_task_ui.dart';
 import 'companion_ears.dart';
@@ -81,7 +85,7 @@ class CompanionAlwaysOnOwner {
     _voiceStops = _speaker.stops.listen((_) => _speechStopped());
     _ears = CompanionEars(
       model: () async => (await ref.read(streamingAsrModelStoreProvider.future)).installed(),
-    );
+    )..transcriber = _screenAsrTranscriber;
     _screen = CompanionScreenObserver(
       agent: agent,
       isPresenting: () async {
@@ -139,6 +143,39 @@ class CompanionAlwaysOnOwner {
   int _voiceSerial = 0;
   String? _latestAmbientBubble;
   int _textAfterControl = 0;
+
+  /// 读屏语音识别的整段转写：选「非流式」用本地下载的 SenseVoice/Paraformer；
+  /// 选「自动」跟随「识别方式」的识别器（云端/引擎），但都不用上面两份本地模型。
+  CompanionEarsTranscriber? _screenAsrTranscriber() {
+    final settings = ref.read(screenAsrSettingsProvider);
+    switch (settings.mode) {
+      case ScreenAsrMode.streaming:
+        return null;
+      case ScreenAsrMode.offline:
+        final id = settings.offlineModel;
+        return (wav) async {
+          final store = await screenAsrInstalledStore(id);
+          if (store == null) return null;
+          final pcm = wavPcm16(wav);
+          if (pcm == null || pcm.length < 8000) return null;
+          final spec = store.spec;
+          return OfflineAsr.transcribe(
+            OfflineAsrModel(
+              model: '${store.directory.path}/${spec.model!.name}',
+              tokens: '${store.directory.path}/${spec.tokens!.name}',
+              type: spec.offlineType,
+            ),
+            pcm,
+          );
+        };
+      case ScreenAsrMode.auto:
+        return (wav) async {
+          final recognizer = await ref.read(callRecognizerProvider)();
+          if (recognizer == null) return null;
+          return recognizer.transcribe(wav);
+        };
+    }
+  }
 
   bool get active => !_closed && _status.enabled && _status.running && _resident?.active == true;
 

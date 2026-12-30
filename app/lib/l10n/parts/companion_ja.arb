@@ -726,6 +726,8 @@
   "companionScreenSwitch": "一緒に見てもらう",
   "companionScreenNeedsAccess": "先にスマホ操作のユーザー補助をオンにするか、画面録画を許可してください",
   "companionScreenAllowProjection": "画面録画を許可",
+  "companionScreenProjectionPrompt": "画面録画の権限を開く",
+  "companionScreenProjectionPromptHint": "「話しかける頻度」がリアルタイムのときは、画面録画を許可しないとスマホの音（内部音声）を聞けません。タップして許可してください。",
   "companionScreenOpenAccessibility": "ユーザー補助をオンにする（推奨）",
   "companionScreenOpenAccessibilityHint": "読み取り精度が高く、画面の画像も見られます",
   "companionScreenMuted": "{time} まで静かにしています",

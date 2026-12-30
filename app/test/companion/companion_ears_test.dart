@@ -216,6 +216,27 @@ void main() {
     expect(e.transcript, isEmpty);
   });
 
+  test('内录开着就不开麦克风：播放档 mic=false，其它档 mic=true', () async {
+    final e = ears('你好');
+    await e.start(playback: true);
+    expect(lastStartArgs?['playback'], true);
+    expect(lastStartArgs?['mic'], false);
+    await e.setPlaybackEnabled(false);
+    expect(lastStartArgs?['playback'], false);
+    expect(lastStartArgs?['mic'], true);
+    await e.setPlaybackEnabled(true);
+    expect(lastStartArgs?['playback'], true);
+    expect(lastStartArgs?['mic'], false);
+  });
+
+  test('正常叠词不被重复字折叠误伤', () async {
+    final e = ears('谢谢');
+    await e.start();
+    emit('playback', wav());
+    await until(() => e.transcript.isNotEmpty);
+    expect(e.transcript, contains('谢谢'));
+  });
+
   test('start 把门槛传给原生，setMicThreshold 即时改值并下发', () async {
     final e = ears('你好');
     await e.start(micThreshold: -55);

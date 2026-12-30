@@ -130,11 +130,24 @@ class CompanionAudioBridge(context: Context, messenger: BinaryMessenger) {
         }
     }
 
+    /** 内录的声音来自哪个应用：用前台应用的包名查应用名（AudioManager 活跃播放配置是 @hide API，公开接口拿不到）。 */
+    private fun playbackSource(): String? {
+        return try {
+            val pkg = CompanionScreenProjectionService.foregroundPackage(app) ?: return null
+            val pm = app.packageManager
+            pm.getApplicationLabel(pm.getApplicationInfo(pkg.substringBefore(':'), 0)).toString()
+        } catch (_: Exception) {
+            null
+        }
+    }
+
     private fun publish(kind: String, wav: ByteArray, at: Long, level: Double) {
         if (closed) return
         main.post {
             if (closed) return@post
-            sink?.success(mapOf("kind" to kind, "wav" to wav, "at_ms" to at, "level" to level))
+            val source = if (kind == "playback") playbackSource() else null
+            sink?.success(mapOf("kind" to kind, "wav" to wav, "at_ms" to at, "level" to level) +
+                if (source != null) mapOf("app" to source) else emptyMap())
         }
     }
 

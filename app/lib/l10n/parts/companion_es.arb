@@ -726,6 +726,8 @@
   "companionScreenSwitch": "Dejarla mirar contigo",
   "companionScreenNeedsAccess": "Activa primero el servicio de accesibilidad de Control del teléfono o permítele grabar la pantalla",
   "companionScreenAllowProjection": "Permitir grabación de pantalla",
+  "companionScreenProjectionPrompt": "Abrir permiso de grabación de pantalla",
+  "companionScreenProjectionPromptHint": "Con «cuándo hablar» en Tiempo real, sin permiso de grabación no se oye el sonido del teléfono. Toca para permitir.",
   "companionScreenOpenAccessibility": "Activar accesibilidad (recomendado)",
   "companionScreenOpenAccessibilityHint": "Lee la pantalla con más precisión y también puede ver imágenes",
   "companionScreenMuted": "En silencio hasta {time}",

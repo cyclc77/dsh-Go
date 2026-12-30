@@ -23,6 +23,8 @@ bool _loaded = false;
 Future<void> loadTestFonts() async {
   if (_loaded) return;
   _loaded = true;
+  // 构建机没有 Noto CJK 时（只看逻辑/行为测试）跳过字体加载，避免连锁失败。
+  if (Platform.environment['DSH_TEST_SKIP_FONTS'] == '1') return;
   final flutterRoot =
       Platform.environment['FLUTTER_ROOT'] ??
       File(Platform.resolvedExecutable).parent.parent.parent.parent.parent.parent.path;

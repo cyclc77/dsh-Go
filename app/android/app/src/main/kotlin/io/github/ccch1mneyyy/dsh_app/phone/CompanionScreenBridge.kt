@@ -174,7 +174,7 @@ class CompanionScreenBridge(context: Context, private val control: PhoneControl,
         val live = shared.liveFrequency
         val accessibilityUsed = service != null && !(live && CompanionScreenProjectionService.running)
         val result = if (accessibilityUsed) service!!.companionScreenSample(control, shared.excluded, ::live, sampleId, image)
-            else CompanionScreenProjectionService.sample(app, control, shared.excluded, ::live, sampleId)
+            else CompanionScreenProjectionService.sample(app, control, shared.excluded, ::live, sampleId, image)
         if (!live()) return status("inactive")
         if (result["status"] != "observed") {
             if (result["status"] in setOf("projection_required", "usage_access_required")) {
@@ -187,11 +187,8 @@ class CompanionScreenBridge(context: Context, private val control: PhoneControl,
         latest = lease
         val observedAt = (result["observed_at_ms"] as Number).toLong()
         main.post { if (!closed) shared.observed(observedAt, generation) }
-        // UsageEvents/OCR do not establish all pixel sources without a11y.
-        // Projection still supplies a text-only observation; the on-demand
-        // frame it grabs is the OCR source, not an exported picture.
-        return result + mapOf("sample_id" to lease.id) + if (image && !accessibilityUsed)
-            mapOf("image" to null, "image_status" to "source_metadata_unavailable") else emptyMap()
+        // Both capture paths may return a small 3×3 grid thumbnail when asked.
+        return result + mapOf("sample_id" to lease.id)
     }
 
     private fun current(lease: ScreenSampleLease): Boolean {

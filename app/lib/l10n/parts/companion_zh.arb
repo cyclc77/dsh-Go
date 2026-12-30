@@ -1243,6 +1243,8 @@
   "companionScreenSwitch": "让她陪你看",
   "companionScreenNeedsAccess": "要先打开手机操控的无障碍，或者允许她录屏",
   "companionScreenAllowProjection": "允许录屏",
+  "companionScreenProjectionPrompt": "打开录屏权限",
+  "companionScreenProjectionPromptHint": "「多久开口」现在是实时档：没有录屏权限就听不到手机里的声音（内录）。点一下授权。",
   "companionScreenOpenAccessibility": "打开无障碍（推荐）",
   "companionScreenOpenAccessibilityHint": "读得更准，也能看画面",
   "companionScreenMuted": "她先安静到 {time}",

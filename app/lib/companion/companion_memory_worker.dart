@@ -716,7 +716,7 @@ class CompanionMemoryWorker {
         estimateTokens: estimateTokens,
         forceTail: forceTail,
         estimateContextTokens: (context) => _inputTokens([
-          {'role': 'user', 'content': jsonEncode(_maintenanceContext(kind, context))},
+          {'role': 'user', 'content': jsonEncode(_maintenanceContext(kind, context, answered: store.screenMessageAnswered))},
         ], CompanionAgentMemoryTools.definitionsFor(originKind: kind, characterId: context['character_id'] as String?)),
       );
       if (claim == null) {
@@ -776,7 +776,7 @@ class CompanionMemoryWorker {
           final cards = (fresh['cards']! as List).cast<MemoryRow>();
           adapter.grantCards(cards);
           final messages = <Map<String, Object?>>[
-            {'role': 'user', 'content': jsonEncode(_maintenanceContext(kind, fresh))},
+            {'role': 'user', 'content': jsonEncode(_maintenanceContext(kind, fresh, answered: store.screenMessageAnswered))},
             for (final exchange in exchanges) ...[
               exchange.assistant.toRequest(),
               {'role': 'user', 'content': exchange.results},
@@ -998,7 +998,7 @@ class CompanionMemoryWorker {
   );
 }
 
-Map<String, Object?> _maintenanceContext(String kind, MemoryRow turn) => {
+Map<String, Object?> _maintenanceContext(String kind, MemoryRow turn, {bool Function(String)? answered}) => {
   'type': 'memory_maintenance_context',
   'kind': kind,
   'processed_at_utc': turn['processed_at_utc'],
@@ -1010,6 +1010,8 @@ Map<String, Object?> _maintenanceContext(String kind, MemoryRow turn) => {
   // revision grants and writes; database bookkeeping is not model context.
   'sources': [
     for (final source in (turn['sources']! as List).cast<MemoryRow>())
+      // 没被用户接话（没有 user 回复）的 screen 讲话/内录不算参与，不给记忆维护用。
+      if (!isCompanionScreenMemorySource(source) || (answered?.call(source['id']! as String) ?? false))
       {
         ..._maintenanceFields(source, const [
           'id',

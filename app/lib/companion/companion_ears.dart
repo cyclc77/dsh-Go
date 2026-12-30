@@ -18,13 +18,16 @@ import '../voice/streaming_asr.dart';
 
 /// 一条已经转写出来的「听见」：手机里播的，或对方说的。
 class CompanionEarLine {
-  const CompanionEarLine({required this.text, required this.at, required this.playback});
+  const CompanionEarLine({required this.text, required this.at, required this.playback, this.app});
 
   final String text;
   final DateTime at;
 
   /// true: 手机里在播的声音（内录）；false: 麦克风里对方说的话。
   final bool playback;
+
+  /// 内录这条声音来自哪个应用（应用名）；不知道为 null。
+  final String? app;
 }
 
 /// 最近「听见」的文本快照（手机内录台词 + 麦克风），给当轮对话上下文用。
@@ -32,12 +35,16 @@ class CompanionEarLine {
 final companionHeardTranscript = ValueNotifier<String>('');
 
 class _Segment {
-  const _Segment(this.playback, this.wav, this.at);
+  const _Segment(this.playback, this.wav, this.at, [this.app]);
 
   final bool playback;
   final Uint8List wav;
   final DateTime at;
+  final String? app;
 }
+
+/// 整段转写（非流式）：给一段 16 kHz 单声道 WAV，返回文字；null = 这条没听见。
+typedef CompanionEarsTranscriber = Future<String?> Function(Uint8List wav);
 
 class CompanionEars {
   CompanionEars({
@@ -74,6 +81,10 @@ class CompanionEars {
   final MethodChannel _channel;
   final EventChannel _events;
   final StreamingAsr? _asrOverride;
+
+  /// 非流式（整段）转写器：非 null 时不用 StreamingAsr（读屏语音识别选了非流式或自动）。
+  /// 每次转写前现取，改设置后不必重启。
+  CompanionEarsTranscriber? Function()? transcriber;
 
   final _lines = <CompanionEarLine>[];
   final _queue = <_Segment>[];
@@ -113,11 +124,14 @@ class CompanionEars {
     if (_lines.isEmpty) return '';
     final playback = <String>[];
     final mic = <String>[];
+    final apps = <String>{};
     for (final line in _lines) {
       (line.playback ? playback : mic).add(line.text);
+      if (line.playback && line.app != null) apps.add(line.app!);
     }
+    final from = apps.isEmpty ? '' : '（来自：${apps.join('、')}）';
     return [
-      if (playback.isNotEmpty) '手机里在播：${playback.join(' ')}',
+      if (playback.isNotEmpty) '手机里在播$from：${playback.join(' ')}',
       if (mic.isNotEmpty) '你刚才说：${mic.join(' ')}',
     ].join('\n');
   }
@@ -126,7 +140,8 @@ class CompanionEars {
     if (_disposed || _running) return;
     _running = true;
     _playbackOn = playback;
-    _micOn = mic;
+    // 内录开着就不开麦克风：同一份声音再从麦克风收一遍是重复，也白占麦。
+    _micOn = mic && !playback;
     threshold.value = micThreshold;
     _error = null;
     _lines.clear();
@@ -134,35 +149,39 @@ class CompanionEars {
     _queue.clear();
     _lastPlaybackText = null;
     _lastMicText = null;
-    // 模型读失败（含容器先卸载）只是听不见，不抛错。
-    StreamingAsrModel? model;
-    try {
-      model = await _model();
-    } on Object {
-      model = null;
-    }
-    if (!_running || _disposed) return;
-    if (model == null) {
-      _error = 'model_unavailable';
-      return;
-    }
-    _asr ??= _asrOverride ?? StreamingAsr();
-    _asrEvents ??= _asr!.events.listen(_onAsrEvent);
-    try {
-      await _asr!.start(model);
-      _asrStarted = true;
-    } catch (_) {
-      _error = 'model_unavailable';
-      return;
+    // 非流式（整段）转写：给了转写器就不用等流式模型（也不用它下载）。
+    if (transcriber?.call() == null) {
+      // 模型读失败（含容器先卸载）只是听不见，不抛错。
+      StreamingAsrModel? model;
+      try {
+        model = await _model();
+      } on Object {
+        model = null;
+      }
+      if (!_running || _disposed) return;
+      if (model == null) {
+        _error = 'model_unavailable';
+        return;
+      }
+      _asr ??= _asrOverride ?? StreamingAsr();
+      _asrEvents ??= _asr!.events.listen(_onAsrEvent);
+      try {
+        await _asr!.start(model);
+        _asrStarted = true;
+      } catch (_) {
+        _error = 'model_unavailable';
+        return;
+      }
     }
     _subscription ??= _events.receiveBroadcastStream().listen(_onEvent, onError: (Object _) {});
-    await _startNative(playback: playback, mic: mic);
+    await _startNative(playback: playback, mic: _micOn);
   }
 
   /// 「多久开口=实时」才开内录（手机里在播的声音）；其它档只听麦克风。
   Future<void> setPlaybackEnabled(bool on) async {
     if (_playbackOn == on) return;
     _playbackOn = on;
+    _micOn = !on;
     if (!_running || _disposed) return;
     await _startNative(playback: on, mic: _micOn);
   }
@@ -264,11 +283,12 @@ class CompanionEars {
     }
     final atMs = raw['at_ms'];
     final at = atMs is int ? DateTime.fromMillisecondsSinceEpoch(atMs) : DateTime.now();
+    final source = raw['app'];
     if (_pausedForOwnVoice) {
       _dropped++;
       return;
     }
-    _queue.add(_Segment(kind == 'playback', wav, at));
+    _queue.add(_Segment(kind == 'playback', wav, at, source is String && source.isNotEmpty ? source : null));
     unawaited(_drain());
   }
 
@@ -290,6 +310,17 @@ class CompanionEars {
   }
 
   Future<void> _transcribe(_Segment segment) async {
+    final transcribe = transcriber?.call();
+    if (transcribe != null) {
+      try {
+        final text = await transcribe(segment.wav);
+        if (!_running || _disposed) return;
+        if (text != null && text.trim().isNotEmpty) _accept(text, segment);
+      } catch (_) {
+        // 非流式这一次没听见，不算失败。
+      }
+      return;
+    }
     final asr = _asr;
     if (asr == null || !_asrStarted) return;
     final pcm = _pcm(segment.wav);
@@ -352,7 +383,7 @@ class CompanionEars {
     }
     final trimmed = text.length > _maxChars ? text.substring(0, _maxChars) : text;
     debugPrint('CompanionEars: LINE ${segment.playback ? 'PLAY' : 'MIC'} $trimmed');
-    _lines.add(CompanionEarLine(text: trimmed, at: segment.at, playback: segment.playback));
+    _lines.add(CompanionEarLine(text: trimmed, at: segment.at, playback: segment.playback, app: segment.app));
     _trim();
     companionHeardTranscript.value = transcript;
     if (segment.playback) {
@@ -391,9 +422,9 @@ class CompanionEars {
   bool _isHallucination(String text) => _hallucinations.any((pattern) => pattern.hasMatch(text));
 
   static String _clean(String text) {
-    // 小模型常见的重复字（“限限限定”）：连续两个以上相同字符折成一个。
+    // 小模型常见的重复字（“限限限定”）：三个以上相同字符才折成一个（“谢谢”不该被折）。
     var out = text.trim().replaceAll(RegExp(r'\s+'), ' ');
-    out = out.replaceAllMapped(RegExp(r'(.)\1{1,}'), (m) => m.group(1)!);
+    out = out.replaceAllMapped(RegExp(r'(.)\1{2,}'), (m) => m.group(1)!);
     return out;
   }
 

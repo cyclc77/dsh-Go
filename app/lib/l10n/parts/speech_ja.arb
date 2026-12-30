@@ -190,5 +190,26 @@
   "voiceGuardVoiceprintLevelHint": "緩め：本人ブロック少なめ、類似音声通過あり；標準：バランス；厳格：他人ブロック多め、本人誤ブロックあり",
   "voiceGuardVoiceprintLevelLoose": "緩め",
   "voiceGuardVoiceprintLevelStandard": "標準",
-  "voiceGuardVoiceprintLevelStrict": "厳格"
+  "voiceGuardVoiceprintLevelStrict": "厳格",
+
+  "screenAsrSection": "Screen-reading speech model",
+  "screenAsrFooter": "Which model turns the sound heard while watching your screen into text.",
+  "screenAsrModeStreaming": "Streaming model",
+  "screenAsrModeStreamingHint": "Transcribes while it listens — low latency (uses the streaming model below)",
+  "screenAsrModeOffline": "Non-streaming model",
+  "screenAsrModeOfflineHint": "Transcribes the whole segment — more accurate, a beat later (uses the non-streaming model below)",
+  "screenAsrModeAuto": "Automatic",
+  "screenAsrModeAutoHint": "Follows the auto mode of the recognition method above, but never uses the streaming/non-streaming models downloaded on this page",
+  "screenAsrStreamingModels": "Streaming models (pick one to download)",
+  "screenAsrOfflineModels": "Non-streaming models (pick one to download)",
+  "screenAsrModelPros": "Pros",
+  "screenAsrModelCons": "Cons",
+  "screenAsrModelUse": "Use",
+  "screenAsrModelInUse": "In use",
+  "screenAsrModelDownload": "Download",
+  "screenAsrModelDelete": "Delete",
+  "screenAsrModelAbsent": "Not downloaded",
+  "screenAsrModelReady": "Downloaded",
+  "screenAsrModelFailed": "Failed",
+  "screenAsrModelVerifying": "Verifying"
 }

@@ -10239,6 +10239,12 @@ class L10nZh extends L10n {
   String get companionScreenAllowProjection => '允许录屏';
 
   @override
+  String get companionScreenProjectionPrompt => '打开录屏权限';
+
+  @override
+  String get companionScreenProjectionPromptHint => '「多久开口」现在是实时档：没有录屏权限就听不到手机里的声音（内录）。点一下授权。';
+
+  @override
   String get companionScreenOpenAccessibility => '打开无障碍（推荐）';
 
   @override
@@ -30082,6 +30088,66 @@ class L10nZh extends L10n {
 
   @override
   String get voiceGuardVoiceprintLevelStrict => '严格';
+
+  @override
+  String get screenAsrSection => '读屏语音识别模型';
+
+  @override
+  String get screenAsrFooter => '陪你看屏幕时听见的声音，用哪个模型转成文字。';
+
+  @override
+  String get screenAsrModeStreaming => '流式模型';
+
+  @override
+  String get screenAsrModeStreamingHint => '边听边转，延迟低（用下面选中的流式模型）';
+
+  @override
+  String get screenAsrModeOffline => '非流式模型';
+
+  @override
+  String get screenAsrModeOfflineHint => '整段转写，更准，但晚一步出字（用下面选中的非流式模型）';
+
+  @override
+  String get screenAsrModeAuto => '自动';
+
+  @override
+  String get screenAsrModeAutoHint => '跟随上面「识别方式」的自动模式，但不用本页下载的流式/非流式模型';
+
+  @override
+  String get screenAsrStreamingModels => '流式模型（选一个下载）';
+
+  @override
+  String get screenAsrOfflineModels => '非流式模型（选一个下载）';
+
+  @override
+  String get screenAsrModelPros => '好处';
+
+  @override
+  String get screenAsrModelCons => '坏处';
+
+  @override
+  String get screenAsrModelUse => '选用';
+
+  @override
+  String get screenAsrModelInUse => '使用中';
+
+  @override
+  String get screenAsrModelDownload => '下载';
+
+  @override
+  String get screenAsrModelDelete => '删除';
+
+  @override
+  String get screenAsrModelAbsent => '未下载';
+
+  @override
+  String get screenAsrModelReady => '已下载';
+
+  @override
+  String get screenAsrModelFailed => '失败';
+
+  @override
+  String get screenAsrModelVerifying => '校验中';
 
   @override
   String starPromptTitle(int hours) {

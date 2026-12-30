@@ -65,6 +65,10 @@ class CompanionScreenObserver {
   String? _lastReadPackage;
   ({String digest, int at})? _emptyText;
   int _visionFailures = 0;
+  /// 九宫格缩略图限频：两次附图至少隔这么久（关键帧才带图，不是每 tick 都带）。
+  static const int _screenImageIntervalMs = 2000;
+  int _lastImageAt = -_screenImageIntervalMs;
+  bool _screenImageDue(int now) => now - _lastImageAt >= _screenImageIntervalMs;
   int _enabledCommand = 0;
   int _muteCommand = 0;
   bool _pendingPause = false;
@@ -685,9 +689,10 @@ class CompanionScreenObserver {
       final vision = await _refreshVision(onPrepared: () => preparedVision = true);
       if (preparedVision && (await isPresenting?.call() ?? false)) return;
       if (!_enabled || generation != _generation || agent.running || (vision != null && !vision.isCurrent())) return;
+      final imageDue = vision?.available == true && _screenImageDue(agent.screenElapsedMs);
       final sample = await _channel.invokeMapMethod<String, Object?>(
         'companionScreenSample',
-        vision?.available == true ? {'image': true, 'generation': state.value['generation']} : null,
+        imageDue ? {'image': true, 'generation': state.value['generation']} : null,
       );
       if (!_enabled || generation != _generation) return;
       final status = sample?['status'];
@@ -719,7 +724,8 @@ class CompanionScreenObserver {
       sampledToken = token;
       sampledPackage = app;
       _inFlightSample = token;
-      final image = vision?.available == true ? CompanionScreenImage.fromNative(sample['image']) : null;
+      final image = imageDue ? CompanionScreenImage.fromNative(sample['image']) : null;
+      if (imageDue) _lastImageAt = agent.screenElapsedMs;
       final context = <String, Object?>{
         'type': 'screen_observation',
         'frequency': _pace.frequency,

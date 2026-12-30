@@ -726,6 +726,8 @@
   "companionScreenSwitch": "화면을 함께 보게 하기",
   "companionScreenNeedsAccess": "먼저 휴대폰 제어의 접근성을 켜거나 화면 녹화를 허용해 주세요",
   "companionScreenAllowProjection": "화면 녹화 허용",
+  "companionScreenProjectionPrompt": "화면 녹화 권한 열기",
+  "companionScreenProjectionPromptHint": "「말 거는 빈도」가 실시간이면 화면 녹화 권한이 없을 때 휴대폰 소리(내부 녹음)를 못 들어요. 눌러서 허용하세요.",
   "companionScreenOpenAccessibility": "접근성 켜기(권장)",
   "companionScreenOpenAccessibilityHint": "화면을 더 정확하게 읽고 이미지도 볼 수 있어요",
   "companionScreenMuted": "{time}까지 조용히 있을게요",

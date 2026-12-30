@@ -5357,10 +5357,34 @@ class _CompanionPageState extends ConsumerState<CompanionPage>
         if (stage) _selectTab(_CompanionTab.room);
         action();
       }, tiles: false);
+      final screen = ref.read(companionAlwaysOnOwnerProvider).screen;
       return AppPage(
         title: ref.read(companionNameProvider) ?? _character.name ?? l10n.companionTitle,
         hero: _panelHeader(l10n),
-        slivers: [CompanionUnderBar(sliver: SliverList.list(children: FadeInList.wrap(groups)))],
+        slivers: [
+          // 锁屏会让录屏权限掉；「多久开口」是实时档时没有它就没法内录。放最上面，点一下就到授权。
+          SliverToBoxAdapter(
+            child: ValueListenableBuilder<Map<String, Object?>>(
+              valueListenable: screen.state,
+              builder: (context, state, _) {
+                if (state['enabled'] != true || state['frequency'] != 'live' ||
+                    state['projection_active'] == true) {
+                  return const SizedBox.shrink();
+                }
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(SheetTitleBar.inset, 0, SheetTitleBar.inset, 12),
+                  child: SettingsTile(
+                    tinted: false,
+                    title: l10n.companionScreenProjectionPrompt,
+                    subtitle: l10n.companionScreenProjectionPromptHint,
+                    onTap: () => unawaited(screen.requestProjection()),
+                  ),
+                );
+              },
+            ),
+          ),
+          CompanionUnderBar(sliver: SliverList.list(children: FadeInList.wrap(groups))),
+        ],
       );
     }
     return FutureBuilder<CompanionMemoryOwner>(

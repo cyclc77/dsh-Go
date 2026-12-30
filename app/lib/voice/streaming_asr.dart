@@ -322,6 +322,10 @@ class _SherpaDecoder implements StreamingAsrDecoder {
           numThreads: 2,
           debug: false,
         ),
+        // greedy_search 最快但错字多；modified_beam_search 多条候选再裁，字错率更低
+        // （段本来就短，多花的 CPU 可接受）。
+        decodingMethod: 'modified_beam_search',
+        maxActivePaths: 4,
         rule2MinTrailingSilence: 1.0,
         rule3MinUtteranceLength: 110.0,
       ),

@@ -18887,6 +18887,18 @@ abstract class L10n {
   /// **'允许录屏'**
   String get companionScreenAllowProjection;
 
+  /// No description provided for @companionScreenProjectionPrompt.
+  ///
+  /// In zh, this message translates to:
+  /// **'打开录屏权限'**
+  String get companionScreenProjectionPrompt;
+
+  /// No description provided for @companionScreenProjectionPromptHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'「多久开口」现在是实时档：没有录屏权限就听不到手机里的声音（内录）。点一下授权。'**
+  String get companionScreenProjectionPromptHint;
+
   /// No description provided for @companionScreenOpenAccessibility.
   ///
   /// In zh, this message translates to:
@@ -55060,6 +55072,126 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'严格'**
   String get voiceGuardVoiceprintLevelStrict;
+
+  /// No description provided for @screenAsrSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'读屏语音识别模型'**
+  String get screenAsrSection;
+
+  /// No description provided for @screenAsrFooter.
+  ///
+  /// In zh, this message translates to:
+  /// **'陪你看屏幕时听见的声音，用哪个模型转成文字。'**
+  String get screenAsrFooter;
+
+  /// No description provided for @screenAsrModeStreaming.
+  ///
+  /// In zh, this message translates to:
+  /// **'流式模型'**
+  String get screenAsrModeStreaming;
+
+  /// No description provided for @screenAsrModeStreamingHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'边听边转，延迟低（用下面选中的流式模型）'**
+  String get screenAsrModeStreamingHint;
+
+  /// No description provided for @screenAsrModeOffline.
+  ///
+  /// In zh, this message translates to:
+  /// **'非流式模型'**
+  String get screenAsrModeOffline;
+
+  /// No description provided for @screenAsrModeOfflineHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'整段转写，更准，但晚一步出字（用下面选中的非流式模型）'**
+  String get screenAsrModeOfflineHint;
+
+  /// No description provided for @screenAsrModeAuto.
+  ///
+  /// In zh, this message translates to:
+  /// **'自动'**
+  String get screenAsrModeAuto;
+
+  /// No description provided for @screenAsrModeAutoHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'跟随上面「识别方式」的自动模式，但不用本页下载的流式/非流式模型'**
+  String get screenAsrModeAutoHint;
+
+  /// No description provided for @screenAsrStreamingModels.
+  ///
+  /// In zh, this message translates to:
+  /// **'流式模型（选一个下载）'**
+  String get screenAsrStreamingModels;
+
+  /// No description provided for @screenAsrOfflineModels.
+  ///
+  /// In zh, this message translates to:
+  /// **'非流式模型（选一个下载）'**
+  String get screenAsrOfflineModels;
+
+  /// No description provided for @screenAsrModelPros.
+  ///
+  /// In zh, this message translates to:
+  /// **'好处'**
+  String get screenAsrModelPros;
+
+  /// No description provided for @screenAsrModelCons.
+  ///
+  /// In zh, this message translates to:
+  /// **'坏处'**
+  String get screenAsrModelCons;
+
+  /// No description provided for @screenAsrModelUse.
+  ///
+  /// In zh, this message translates to:
+  /// **'选用'**
+  String get screenAsrModelUse;
+
+  /// No description provided for @screenAsrModelInUse.
+  ///
+  /// In zh, this message translates to:
+  /// **'使用中'**
+  String get screenAsrModelInUse;
+
+  /// No description provided for @screenAsrModelDownload.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载'**
+  String get screenAsrModelDownload;
+
+  /// No description provided for @screenAsrModelDelete.
+  ///
+  /// In zh, this message translates to:
+  /// **'删除'**
+  String get screenAsrModelDelete;
+
+  /// No description provided for @screenAsrModelAbsent.
+  ///
+  /// In zh, this message translates to:
+  /// **'未下载'**
+  String get screenAsrModelAbsent;
+
+  /// No description provided for @screenAsrModelReady.
+  ///
+  /// In zh, this message translates to:
+  /// **'已下载'**
+  String get screenAsrModelReady;
+
+  /// No description provided for @screenAsrModelFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'失败'**
+  String get screenAsrModelFailed;
+
+  /// No description provided for @screenAsrModelVerifying.
+  ///
+  /// In zh, this message translates to:
+  /// **'校验中'**
+  String get screenAsrModelVerifying;
 
   /// The star prompt's first line. hours is the whole hours of use so far, rounded down; 0 is half an hour (the first ask comes after 30 minutes). The word joiner keeps the ~ on the line of the word before it.
   ///

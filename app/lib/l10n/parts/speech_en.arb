@@ -239,5 +239,26 @@
   "voiceGuardVoiceprintLevelHint": "Loose: fewer false blocks, may let similar voices through; Standard: balanced; Strict: more blocking, may block you sometimes",
   "voiceGuardVoiceprintLevelLoose": "Loose",
   "voiceGuardVoiceprintLevelStandard": "Standard",
-  "voiceGuardVoiceprintLevelStrict": "Strict"
+  "voiceGuardVoiceprintLevelStrict": "Strict",
+
+  "screenAsrSection": "Screen-reading speech model",
+  "screenAsrFooter": "Which model turns the sound heard while watching your screen into text.",
+  "screenAsrModeStreaming": "Streaming model",
+  "screenAsrModeStreamingHint": "Transcribes while it listens — low latency (uses the streaming model below)",
+  "screenAsrModeOffline": "Non-streaming model",
+  "screenAsrModeOfflineHint": "Transcribes the whole segment — more accurate, a beat later (uses the non-streaming model below)",
+  "screenAsrModeAuto": "Automatic",
+  "screenAsrModeAutoHint": "Follows the auto mode of the recognition method above, but never uses the streaming/non-streaming models downloaded on this page",
+  "screenAsrStreamingModels": "Streaming models (pick one to download)",
+  "screenAsrOfflineModels": "Non-streaming models (pick one to download)",
+  "screenAsrModelPros": "Pros",
+  "screenAsrModelCons": "Cons",
+  "screenAsrModelUse": "Use",
+  "screenAsrModelInUse": "In use",
+  "screenAsrModelDownload": "Download",
+  "screenAsrModelDelete": "Delete",
+  "screenAsrModelAbsent": "Not downloaded",
+  "screenAsrModelReady": "Downloaded",
+  "screenAsrModelFailed": "Failed",
+  "screenAsrModelVerifying": "Verifying"
 }

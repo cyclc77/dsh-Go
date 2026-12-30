@@ -11,11 +11,14 @@ import '../../speech/speech_settings.dart';
 import '../../state/android_features.dart';
 import '../../state/connection_state.dart';
 import '../../state/hosts_state.dart';
+import '../../state/screen_asr_model_state.dart';
+import '../../state/screen_asr_settings.dart';
 import '../../state/streaming_asr_model_state.dart';
 import '../../state/streaming_asr_state.dart' show SystemAsrReadiness, ohosStreamingAsrReadyProvider;
 import '../../state/voice_model_state.dart';
 import '../../state/voice_settings.dart';
 import '../../state/voice_state.dart';
+import '../../voice/screen_asr_models.dart';
 import '../common/app_dialog.dart';
 import '../companion/companion_voice_page.dart';
 import '../providers/provider_widgets.dart';
@@ -222,6 +225,7 @@ class _VoiceSettingsPageState extends ConsumerState<VoiceSettingsPage> {
             // HarmonyOS captions use its own recognizer: nothing to download.
             children: [ohos ? const SystemAsrCard() : const StreamingAsrModelCard()],
           ),
+        if (!wordsForIos) const ScreenAsrSettingsSection(),
         SettingsSection(
           title: l10n.speechCallSection,
           footer: Text(l10n.speechCallFooter),
@@ -813,4 +817,161 @@ class _Actions extends StatelessWidget {
       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: children);
     },
   );
+}
+
+/// 读屏语音识别模型：三选一（流式 / 非流式 / 自动），以及两档候选模型
+/// （各自写清好处与坏处，由人自己挑一个下载）。
+class ScreenAsrSettingsSection extends ConsumerWidget {
+  const ScreenAsrSettingsSection({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final settings = ref.watch(screenAsrSettingsProvider);
+    final controller = ref.read(screenAsrSettingsProvider.notifier);
+    String title(ScreenAsrMode mode) => switch (mode) {
+      ScreenAsrMode.streaming => l10n.screenAsrModeStreaming,
+      ScreenAsrMode.offline => l10n.screenAsrModeOffline,
+      ScreenAsrMode.auto => l10n.screenAsrModeAuto,
+    };
+    String hint(ScreenAsrMode mode) => switch (mode) {
+      ScreenAsrMode.streaming => l10n.screenAsrModeStreamingHint,
+      ScreenAsrMode.offline => l10n.screenAsrModeOfflineHint,
+      ScreenAsrMode.auto => l10n.screenAsrModeAutoHint,
+    };
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SettingsSection(
+          title: l10n.screenAsrSection,
+          footer: Text(l10n.screenAsrFooter),
+          children: [
+            for (final mode in ScreenAsrMode.values)
+              Semantics(
+                checked: settings.mode == mode,
+                inMutuallyExclusiveGroup: true,
+                child: SettingsTile(
+                  key: ValueKey('screen-asr-mode-${mode.name}'),
+                  title: title(mode),
+                  subtitle: hint(mode),
+                  trailing: SizedBox.square(
+                    dimension: 32,
+                    child: Icon(settings.mode == mode ? AppIcons.radioOn : AppIcons.radioOff, size: 24),
+                  ),
+                  onTap: () => unawaited(controller.setMode(mode)),
+                ),
+              ),
+          ],
+        ),
+        SettingsSection(
+          title: l10n.screenAsrStreamingModels,
+          children: [
+            for (final spec in screenAsrStreamingModels)
+              ScreenAsrModelCard(
+                spec: spec,
+                selected: settings.streamingModel == spec.id,
+                onSelect: () => unawaited(controller.setStreamingModel(spec.id)),
+              ),
+          ],
+        ),
+        SettingsSection(
+          title: l10n.screenAsrOfflineModels,
+          children: [
+            for (final spec in screenAsrOfflineModels)
+              ScreenAsrModelCard(
+                spec: spec,
+                selected: settings.offlineModel == spec.id,
+                onSelect: () => unawaited(controller.setOfflineModel(spec.id)),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class ScreenAsrModelCard extends ConsumerWidget {
+  const ScreenAsrModelCard({super.key, required this.spec, required this.selected, required this.onSelect});
+
+  final ScreenAsrModelSpec spec;
+  final bool selected;
+  final VoidCallback onSelect;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final colors = DshColors.of(context);
+    final model = ref.watch(screenAsrModelProvider(spec.id));
+    final controller = ref.read(screenAsrModelProvider(spec.id).notifier);
+    final (status, statusColor) = switch (model.status) {
+      ScreenAsrModelStatus.checking => ('', colors.textTertiary),
+      ScreenAsrModelStatus.absent => (l10n.screenAsrModelAbsent, theme.colorScheme.onSurfaceVariant),
+      ScreenAsrModelStatus.downloading => ('${(model.fraction * 100).floor()}%', theme.colorScheme.onSurfaceVariant),
+      ScreenAsrModelStatus.verifying => (l10n.screenAsrModelVerifying, theme.colorScheme.onSurfaceVariant),
+      ScreenAsrModelStatus.ready => (l10n.screenAsrModelReady, colors.success),
+      ScreenAsrModelStatus.failed => (l10n.screenAsrModelFailed, colors.danger),
+      _ => ('', colors.textTertiary),
+    };
+    final Widget? action = switch (model.status) {
+      ScreenAsrModelStatus.absent || ScreenAsrModelStatus.failed => FilledButton(
+        key: ValueKey('screen-asr-download-${spec.id}'),
+        onPressed: () => unawaited(controller.download()),
+        child: Text(l10n.screenAsrModelDownload, maxLines: 1),
+      ),
+      ScreenAsrModelStatus.downloading || ScreenAsrModelStatus.verifying => OutlinedButton(
+        key: ValueKey('screen-asr-cancel-${spec.id}'),
+        onPressed: () => unawaited(controller.cancel()),
+        child: Text(l10n.commonCancel, maxLines: 1),
+      ),
+      ScreenAsrModelStatus.ready => OutlinedButton(
+        key: ValueKey('screen-asr-delete-${spec.id}'),
+        onPressed: () => unawaited(controller.delete()),
+        child: Text(l10n.screenAsrModelDelete, maxLines: 1),
+      ),
+      _ => null,
+    };
+    final small = theme.textTheme.bodySmall?.copyWith(color: colors.textTertiary);
+    return Padding(
+      key: ValueKey('screen-asr-model-${spec.id}'),
+      padding: const EdgeInsets.fromLTRB(SettingsMetrics.inset, 12, SettingsMetrics.inset, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Expanded(child: Text(spec.name, style: settingsTitleStyle(context))),
+              const SizedBox(width: 8),
+              Text(status, style: theme.textTheme.bodyMedium?.copyWith(color: statusColor)),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text('${l10n.screenAsrModelPros}：${spec.pros}', style: small),
+          Text('${l10n.screenAsrModelCons}：${spec.cons}', style: small),
+          if (model.status == ScreenAsrModelStatus.downloading || model.status == ScreenAsrModelStatus.verifying) ...[
+            const SizedBox(height: 6),
+            LinearProgressIndicator(
+              value: model.status == ScreenAsrModelStatus.downloading ? model.fraction : null,
+              minHeight: 3,
+            ),
+          ],
+          const SizedBox(height: 4),
+          Row(
+            children: [
+              Text('${voiceModelMegabytes(spec.bytes)} MB', style: small),
+              const Spacer(),
+              if (selected)
+                Text(l10n.screenAsrModelInUse, style: theme.textTheme.bodySmall?.copyWith(color: colors.success))
+              else if (model.status == ScreenAsrModelStatus.ready)
+                TextButton(onPressed: onSelect, child: Text(l10n.screenAsrModelUse)),
+              if (action != null) ...[const SizedBox(width: 8), action],
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }

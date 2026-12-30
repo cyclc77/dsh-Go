@@ -10745,6 +10745,13 @@ class L10nEn extends L10n {
   String get companionScreenAllowProjection => 'Allow screen recording';
 
   @override
+  String get companionScreenProjectionPrompt => 'Open screen capture permission';
+
+  @override
+  String get companionScreenProjectionPromptHint =>
+      'How often she speaks is on Live: without screen-capture permission the phone\'s own audio cannot be heard. Tap to grant.';
+
+  @override
   String get companionScreenOpenAccessibility => 'Turn on accessibility (recommended)';
 
   @override
@@ -31542,6 +31549,69 @@ class L10nEn extends L10n {
 
   @override
   String get voiceGuardVoiceprintLevelStrict => 'Strict';
+
+  @override
+  String get screenAsrSection => 'Screen-reading speech model';
+
+  @override
+  String get screenAsrFooter => 'Which model turns the sound heard while watching your screen into text.';
+
+  @override
+  String get screenAsrModeStreaming => 'Streaming model';
+
+  @override
+  String get screenAsrModeStreamingHint =>
+      'Transcribes while it listens — low latency (uses the streaming model below)';
+
+  @override
+  String get screenAsrModeOffline => 'Non-streaming model';
+
+  @override
+  String get screenAsrModeOfflineHint =>
+      'Transcribes the whole segment — more accurate, a beat later (uses the non-streaming model below)';
+
+  @override
+  String get screenAsrModeAuto => 'Automatic';
+
+  @override
+  String get screenAsrModeAutoHint =>
+      'Follows the auto mode of the recognition method above, but never uses the streaming/non-streaming models downloaded on this page';
+
+  @override
+  String get screenAsrStreamingModels => 'Streaming models (pick one to download)';
+
+  @override
+  String get screenAsrOfflineModels => 'Non-streaming models (pick one to download)';
+
+  @override
+  String get screenAsrModelPros => 'Pros';
+
+  @override
+  String get screenAsrModelCons => 'Cons';
+
+  @override
+  String get screenAsrModelUse => 'Use';
+
+  @override
+  String get screenAsrModelInUse => 'In use';
+
+  @override
+  String get screenAsrModelDownload => 'Download';
+
+  @override
+  String get screenAsrModelDelete => 'Delete';
+
+  @override
+  String get screenAsrModelAbsent => 'Not downloaded';
+
+  @override
+  String get screenAsrModelReady => 'Downloaded';
+
+  @override
+  String get screenAsrModelFailed => 'Failed';
+
+  @override
+  String get screenAsrModelVerifying => 'Verifying';
 
   @override
   String starPromptTitle(int hours) {

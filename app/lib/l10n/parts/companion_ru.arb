@@ -726,6 +726,8 @@
   "companionScreenSwitch": "Пусть смотрит со мной",
   "companionScreenNeedsAccess": "Сначала включи спецвозможности управления телефоном или разреши ей запись экрана",
   "companionScreenAllowProjection": "Разрешить запись экрана",
+  "companionScreenProjectionPrompt": "Открыть доступ к записи экрана",
+  "companionScreenProjectionPromptHint": "Если частота — «в реальном времени», без разрешения на запись экрана звук телефона не слышен. Нажмите, чтобы разрешить.",
   "companionScreenOpenAccessibility": "Включить спецвозможности (рекомендуется)",
   "companionScreenOpenAccessibilityHint": "Точнее читает экран и видит картинки",
   "companionScreenMuted": "Тихо до {time}",

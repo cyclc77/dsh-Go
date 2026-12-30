@@ -11,7 +11,9 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
 import android.graphics.PixelFormat
 import android.graphics.Point
 import android.hardware.display.DisplayManager
@@ -29,6 +31,7 @@ import android.os.Process
 import android.os.SystemClock
 import android.view.Display
 import android.view.WindowManager
+import java.io.ByteArrayOutputStream
 import io.github.ccch1mneyyy.dsh_app.companion.CompanionConversationNotification
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.CompanionScreenChange
 import io.github.ccch1mneyyy.dsh_app.phone.a11y.LocalOcrBoundary
@@ -233,7 +236,8 @@ class CompanionScreenProjectionService : Service() {
     }
 
     /** Called only from PhonePlugin's existing worker, not from the UI thread. */
-    private fun read(control: PhoneControl, excluded: Set<String>, current: () -> Boolean, sampleId: String): Map<String, Any?> =
+    private fun read(control: PhoneControl, excluded: Set<String>, current: () -> Boolean, sampleId: String,
+                     image: Boolean = false): Map<String, Any?> =
         synchronized(sampleLock) {
             validation = null
             if (Looper.myLooper() == Looper.getMainLooper()) return@synchronized status("worker_required")
@@ -274,16 +278,24 @@ class CompanionScreenProjectionService : Service() {
                     ProtectedPages.isProtected(app.packageName, lines.take(8)))
                     return@synchronized blocked("protected")
                 val text = lines.joinToString("\n").take(3000)
+                val picture = if (image) gridThumbnail(bitmap) else null
+                val imageBytes = picture?.get("bytes") as? ByteArray
                 val filtered = control.core.safety.filterScreen(ScreenSnapshot(
-                    "companion-projection", text, null, app.packageName, readPackages = setOf(app.packageName)))
+                    "companion-projection", text, null, app.packageName, image = imageBytes,
+                    imageMime = if (imageBytes == null) null else "image/jpeg",
+                    readPackages = setOf(app.packageName),
+                    imageReadPackages = if (imageBytes == null) emptySet() else setOf(app.packageName)))
                 val appLabel = control.label(app.packageName)?.let(ScreenMask::mask)
                 if (!stillCurrent() || filtered.text != text) return@synchronized blocked("protected")
+                // The safety filter may drop the picture without changing the text.
+                val shown = if (imageBytes != null && filtered.image === imageBytes) picture else null
                 validation = Validation(sampleId, app, frame.epoch, SystemClock.uptimeMillis(), frame.grid.copyOf())
                 mapOf("status" to "observed", "observed_at_ms" to System.currentTimeMillis(),
                     "package_name" to app.packageName, "app_label" to appLabel, "capture_method" to "ocr", "text" to text,
                     // There is no accessibility keyboard/activity signal. Unknown
                     // stays unknown; the Dart serious-comment gate treats it busy.
-                    "busy" to null)
+                    "busy" to null) + if (image) mapOf("image" to shown,
+                        "image_status" to if (shown != null) "available" else "capture_unavailable") else emptyMap()
             } finally { bitmap.recycle() }
         }
 
@@ -361,6 +373,44 @@ class CompanionScreenProjectionService : Service() {
         return Bitmap.createBitmap(colors, image.width, image.height, Bitmap.Config.ARGB_8888)
     }
 
+    /** 3×3 九宫格缩略图：整屏缩到最长边 320 的小图，画分格线并标 1–9 格号。 */
+    private fun gridThumbnail(source: Bitmap): Map<String, Any?>? = try {
+        val sw = source.width
+        val sh = source.height
+        if (sw < 1 || sh < 1) null else {
+            val scale = minOf(1.0, 320.0 / maxOf(sw, sh))
+            val w = (sw * scale).roundToInt().coerceAtLeast(9)
+            val h = (sh * scale).roundToInt().coerceAtLeast(9)
+            val scaled = Bitmap.createScaledBitmap(source, w, h, true)
+            val out = scaled.copy(Bitmap.Config.ARGB_8888, true)
+            if (out !== scaled) scaled.recycle()
+            val canvas = Canvas(out)
+            val line = Paint().apply { color = Color.WHITE; strokeWidth = maxOf(1f, w / 180f); alpha = 180 }
+            for (i in 1..2) {
+                canvas.drawLine(w * i / 3f, 0f, w * i / 3f, h.toFloat(), line)
+                canvas.drawLine(0f, h * i / 3f, w.toFloat(), h * i / 3f, line)
+            }
+            val label = Paint().apply {
+                color = Color.WHITE
+                textSize = maxOf(10f, w / 12f)
+                isFakeBoldText = true
+                setShadowLayer(2f, 1f, 1f, Color.BLACK)
+            }
+            for (i in 0..8) {
+                val x = (i % 3) * w / 3f + 2f
+                val y = (i / 3) * h / 3f + label.textSize
+                canvas.drawText((i + 1).toString(), x, y, label)
+            }
+            val bytes = ByteArrayOutputStream().use { ios ->
+                out.compress(Bitmap.CompressFormat.JPEG, 70, ios)
+                ios.toByteArray()
+            }
+            out.recycle()
+            if (bytes.size < 4 || bytes.size > 512 * 512 * 4) null
+            else mapOf("mime_type" to "image/jpeg", "width" to w, "height" to h, "bytes" to bytes)
+        }
+    } catch (_: Exception) { null }
+
     private fun end() {
         if (!ended.compareAndSet(false, true)) return
         projecting = false
@@ -413,9 +463,9 @@ class CompanionScreenProjectionService : Service() {
         }
 
         fun sample(context: Context, control: PhoneControl, excluded: Set<String>,
-                   current: () -> Boolean, sampleId: String): Map<String, Any?> =
+                   current: () -> Boolean, sampleId: String, image: Boolean = false): Map<String, Any?> =
             instance?.takeIf { it.applicationContext.packageName == context.applicationContext.packageName }
-                ?.read(control, excluded, current, sampleId) ?: status("projection_required")
+                ?.read(control, excluded, current, sampleId, image) ?: status("projection_required")
 
         fun finish(context: Context, sampleId: String) {
             instance?.takeIf { it.applicationContext.packageName == context.applicationContext.packageName }
