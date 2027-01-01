@@ -47,7 +47,7 @@ final companionEffectiveVoiceProvider = Provider<CompanionVoiceSettings?>((ref) 
   if (own == null || !own.follow) return own;
   final shared = ref.watch(speechVoiceSettingsProvider);
   if (shared == null) return null;
-  return shared.copyWith(on: own.on, follow: true, cloneOn: false);
+  return shared.copyWith(on: own.on, follow: true, cloneOn: false, systemFallback: own.systemFallback);
 });
 
 // ── Cloud recognizer ───────────────────────────────────────────────────────
@@ -147,6 +147,9 @@ extension VoiceprintLevelThreshold on VoiceprintLevel {
 
 class CallSettings {
   const CallSettings({
+    this.showInput = true,
+    this.offlineDictation = false,
+    this.showCall = true,
     this.bargeIn = true,
     this.spoken = true,
     this.speaker = true,
@@ -159,7 +162,16 @@ class CallSettings {
     this.voiceGuard = false,
     this.antiSpoof = false,
     this.voiceprintLevel = VoiceprintLevel.standard,
+    this.idleMinutes = 0,
+    this.volumeGate = false,
   });
+
+  /// Hide entry points independently of the chosen recognizer and call preferences.
+  final bool showInput;
+  final bool showCall;
+
+  /// Android composer only. Calls keep the separately selected recognizer.
+  final bool offlineDictation;
 
   /// Speaking over her stops her (else what is said while she talks is ignored).
   final bool bargeIn;
@@ -195,7 +207,17 @@ class CallSettings {
   /// How close a voice must be to the enrolled voiceprint.
   final VoiceprintLevel voiceprintLevel;
 
+  /// Zero leaves hang-up to the caller.
+  static const idleChoices = [0, 5, 10, 30, 60];
+  final int idleMinutes;
+
+  /// Android only. Select the existing volume gate at the start of a call.
+  final bool volumeGate;
+
   CallSettings copyWith({
+    bool? showInput,
+    bool? offlineDictation,
+    bool? showCall,
     bool? bargeIn,
     bool? spoken,
     bool? speaker,
@@ -208,7 +230,12 @@ class CallSettings {
     bool? voiceGuard,
     bool? antiSpoof,
     VoiceprintLevel? voiceprintLevel,
+    int? idleMinutes,
+    bool? volumeGate,
   }) => CallSettings(
+    showInput: showInput ?? this.showInput,
+    offlineDictation: offlineDictation ?? this.offlineDictation,
+    showCall: showCall ?? this.showCall,
     bargeIn: bargeIn ?? this.bargeIn,
     spoken: spoken ?? this.spoken,
     speaker: speaker ?? this.speaker,
@@ -221,6 +248,8 @@ class CallSettings {
     voiceGuard: voiceGuard ?? this.voiceGuard,
     antiSpoof: antiSpoof ?? this.antiSpoof,
     voiceprintLevel: voiceprintLevel ?? this.voiceprintLevel,
+    idleMinutes: idleMinutes ?? this.idleMinutes,
+    volumeGate: volumeGate ?? this.volumeGate,
   );
 }
 
@@ -241,6 +270,9 @@ class CallSettingsController extends Notifier<CallSettings> {
       final json = raw == null ? null : jsonDecode(raw);
       if (json is! Map || !ref.mounted) return;
       state = CallSettings(
+        showInput: json['showInput'] != false,
+        offlineDictation: json['offlineDictation'] == true,
+        showCall: json['showCall'] != false,
         bargeIn: json['bargeIn'] != false,
         spoken: json['spoken'] != false,
         speaker: json['speaker'] != false,
@@ -253,6 +285,11 @@ class CallSettingsController extends Notifier<CallSettings> {
         voiceGuard: json['voiceGuard'] == true,
         antiSpoof: json['antiSpoof'] == true,
         voiceprintLevel: VoiceprintLevel.values.asNameMap()[json['voiceprintLevel']] ?? VoiceprintLevel.standard,
+        volumeGate: json['volumeGate'] == true,
+        idleMinutes: switch (json['idleMinutes']) {
+          final int value when CallSettings.idleChoices.contains(value) => value,
+          _ => 0,
+        },
       );
     } on Object {
       // Defaults for this run.
@@ -285,6 +322,9 @@ class CallSettingsController extends Notifier<CallSettings> {
     await prefs.setString(
       _key,
       jsonEncode({
+        'showInput': next.showInput,
+        'offlineDictation': next.offlineDictation,
+        'showCall': next.showCall,
         'bargeIn': next.bargeIn,
         'spoken': next.spoken,
         'speaker': next.speaker,
@@ -297,6 +337,8 @@ class CallSettingsController extends Notifier<CallSettings> {
         'voiceGuard': next.voiceGuard,
         'antiSpoof': next.antiSpoof,
         'voiceprintLevel': next.voiceprintLevel.name,
+        'idleMinutes': next.idleMinutes,
+        'volumeGate': next.volumeGate,
       }),
     );
   }

@@ -240,7 +240,6 @@
   "voiceGuardVoiceprintLevelLoose": "宽松",
   "voiceGuardVoiceprintLevelStandard": "标准",
   "voiceGuardVoiceprintLevelStrict": "严格",
-
   "screenAsrSection": "读屏语音识别模型",
   "screenAsrFooter": "陪你看屏幕时听见的声音，用哪个模型转成文字。",
   "screenAsrModeStreaming": "流式模型",
@@ -260,5 +259,24 @@
   "screenAsrModelAbsent": "未下载",
   "screenAsrModelReady": "已下载",
   "screenAsrModelFailed": "失败",
-  "screenAsrModelVerifying": "校验中"
+  "screenAsrModelVerifying": "校验中",
+  "speechAutoRead": "自动朗读回复",
+  "speechAutoReadHint": "仅在当前对话打开时，用系统声音朗读新回复。手动朗读仍按语音设置。",
+  "speechReadAloudPause": "暂停朗读（当前片段播完后生效）",
+  "speechReadAloudResume": "继续朗读",
+  "speechVoiceOpenAiLegacy": "OpenAI 将于 2027 年 1 月 6 日停用此语音模型。请在常用服务里手动切换到 OpenAI Realtime。",
+  "speechVoiceOpenAiRealtime": "按 Realtime 价格计费，朗读内容可能与原文略有出入。",
+  "speechVoiceBreezeLoad": "加载我的音色",
+  "speechVoiceBreezeEmpty": "这个账号还没有保存音色，也可以直接填写音色 ID。",
+  "speechVoiceBreezeError": "没能加载音色，请检查网络和 API Key。",
+  "speechCallIdle": "空闲自动挂断（分钟）",
+  "speechCallIdleHint": "只在等待你开口时计时，听到说话声后重新计时。",
+  "speechCallEndIdle": "因长时间没有对话，已挂断",
+  "speechCallType": "打字发送",
+  "speechShowInput": "显示语音输入按钮",
+  "speechShowCall": "显示语音通话入口",
+  "speechCallEngineUnavailable": "所选语音模型尚未就绪。请在语音设置中检查模型或更换识别方式。",
+  "speechCallVolumeGate": "按音量判断说话",
+  "speechCallVolumeGateHint": "若说完话仍无反应，可从下次通话起按音量和停顿分句。嘈杂时，环境音也可能发给所选识别服务。",
+  "speechCallMicSilenced": "系统已暂停拾音"
 }

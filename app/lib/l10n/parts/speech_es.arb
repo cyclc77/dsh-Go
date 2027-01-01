@@ -191,7 +191,6 @@
   "voiceGuardVoiceprintLevelLoose": "Flexible",
   "voiceGuardVoiceprintLevelStandard": "Estándar",
   "voiceGuardVoiceprintLevelStrict": "Estricto",
-
   "screenAsrSection": "Screen-reading speech model",
   "screenAsrFooter": "Which model turns the sound heard while watching your screen into text.",
   "screenAsrModeStreaming": "Streaming model",
@@ -211,5 +210,24 @@
   "screenAsrModelAbsent": "Not downloaded",
   "screenAsrModelReady": "Downloaded",
   "screenAsrModelFailed": "Failed",
-  "screenAsrModelVerifying": "Verifying"
+  "screenAsrModelVerifying": "Verifying",
+  "speechAutoRead": "Leer respuestas automáticamente",
+  "speechAutoReadHint": "Con este chat abierto, las respuestas nuevas se leen con la voz del sistema. La lectura manual usa la voz configurada.",
+  "speechReadAloudPause": "Pausar la lectura al finalizar el fragmento actual",
+  "speechReadAloudResume": "Reanudar la lectura",
+  "speechVoiceOpenAiLegacy": "OpenAI retirará este modelo de voz el 6 de enero de 2027. Selecciona OpenAI Realtime en Servicios populares.",
+  "speechVoiceOpenAiRealtime": "Se aplican las tarifas de Realtime. La lectura puede diferir ligeramente del texto original.",
+  "speechVoiceBreezeLoad": "Cargar mis voces",
+  "speechVoiceBreezeEmpty": "Esta cuenta no tiene voces guardadas. También puedes introducir un ID de voz.",
+  "speechVoiceBreezeError": "No se han podido cargar las voces. Comprueba la conexión y la clave API.",
+  "speechCallIdle": "Colgar por inactividad (minutos)",
+  "speechCallIdleHint": "Solo cuenta el tiempo de espera hasta que hables. El temporizador se reinicia al detectar voz.",
+  "speechCallEndIdle": "La llamada terminó por inactividad",
+  "speechCallType": "Escribir un mensaje",
+  "speechShowInput": "Mostrar el botón de entrada de voz",
+  "speechShowCall": "Mostrar los botones de llamada de voz",
+  "speechCallEngineUnavailable": "El modelo de voz seleccionado aún no está listo. Revísalo en los ajustes de voz o elige otro método de reconocimiento.",
+  "speechCallVolumeGate": "Detectar el habla por volumen",
+  "speechCallVolumeGateHint": "Si la llamada no detecta tu voz, usa el volumen y las pausas desde la próxima llamada. El ruido de fondo también podría enviarse al servicio de reconocimiento elegido.",
+  "speechCallMicSilenced": "El sistema ha pausado el micrófono"
 }

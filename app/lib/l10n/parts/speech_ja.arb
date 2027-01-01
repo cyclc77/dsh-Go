@@ -191,7 +191,6 @@
   "voiceGuardVoiceprintLevelLoose": "緩め",
   "voiceGuardVoiceprintLevelStandard": "標準",
   "voiceGuardVoiceprintLevelStrict": "厳格",
-
   "screenAsrSection": "Screen-reading speech model",
   "screenAsrFooter": "Which model turns the sound heard while watching your screen into text.",
   "screenAsrModeStreaming": "Streaming model",
@@ -211,5 +210,24 @@
   "screenAsrModelAbsent": "Not downloaded",
   "screenAsrModelReady": "Downloaded",
   "screenAsrModelFailed": "Failed",
-  "screenAsrModelVerifying": "Verifying"
+  "screenAsrModelVerifying": "Verifying",
+  "speechAutoRead": "返信を自動で読み上げる",
+  "speechAutoReadHint": "このチャットを開いている間だけ、新しい返信をシステム音声で読み上げます。手動では設定した音声を使います。",
+  "speechReadAloudPause": "現在の区切りで読み上げを一時停止",
+  "speechReadAloudResume": "読み上げを再開",
+  "speechVoiceOpenAiLegacy": "この音声モデル は 2027 年 1 月 6 日に提供終了となります。よく使うサービスで OpenAI Realtime に切り替えてください。",
+  "speechVoiceOpenAiRealtime": "Realtime の料金が適用されます。読み上げ内容が原文と少し異なる場合があります。",
+  "speechVoiceBreezeLoad": "自分の音声を読み込む",
+  "speechVoiceBreezeEmpty": "このアカウントに保存された音声はありません。音声 ID を直接入力することもできます。",
+  "speechVoiceBreezeError": "音声を読み込めませんでした。通信状況と API キーを確認してください。",
+  "speechCallIdle": "無操作時の自動終了（分）",
+  "speechCallIdleHint": "発話を待つ間だけ計測し、声が聞こえるとリセットします。",
+  "speechCallEndIdle": "会話がないため通話を終了しました",
+  "speechCallType": "文字で送信",
+  "speechShowInput": "音声入力ボタンを表示",
+  "speechShowCall": "音声通話ボタンを表示",
+  "speechCallEngineUnavailable": "選択した音声モデルはまだ使用できません。音声設定でモデルを確認するか、別の認識方法を選んでください。",
+  "speechCallVolumeGate": "音量で発話を検出",
+  "speechCallVolumeGateHint": "話しても反応がない場合、次の通話から音量と間で発話を区切ります。周囲の音も選択した認識サービスに送られることがあります。",
+  "speechCallMicSilenced": "システムがマイクを一時停止中"
 }

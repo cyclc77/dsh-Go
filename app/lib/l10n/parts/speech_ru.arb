@@ -191,7 +191,6 @@
   "voiceGuardVoiceprintLevelLoose": "Мягкий",
   "voiceGuardVoiceprintLevelStandard": "Стандарт",
   "voiceGuardVoiceprintLevelStrict": "Строгий",
-
   "screenAsrSection": "Screen-reading speech model",
   "screenAsrFooter": "Which model turns the sound heard while watching your screen into text.",
   "screenAsrModeStreaming": "Streaming model",
@@ -211,5 +210,24 @@
   "screenAsrModelAbsent": "Not downloaded",
   "screenAsrModelReady": "Downloaded",
   "screenAsrModelFailed": "Failed",
-  "screenAsrModelVerifying": "Verifying"
+  "screenAsrModelVerifying": "Verifying",
+  "speechAutoRead": "Озвучивать ответы автоматически",
+  "speechAutoReadHint": "Пока открыт этот чат, новые ответы озвучиваются системным голосом. Для ручного чтения используется выбранный голос.",
+  "speechReadAloudPause": "Приостановить чтение после текущего фрагмента",
+  "speechReadAloudResume": "Продолжить чтение",
+  "speechVoiceOpenAiLegacy": "6 января 2027 года OpenAI отключит эту речевую модель. Выберите OpenAI Realtime в популярных сервисах.",
+  "speechVoiceOpenAiRealtime": "Действуют тарифы Realtime. Озвученный текст может немного отличаться от оригинала.",
+  "speechVoiceBreezeLoad": "Загрузить мои голоса",
+  "speechVoiceBreezeEmpty": "В этом аккаунте нет сохранённых голосов. Можно ввести ID голоса вручную.",
+  "speechVoiceBreezeError": "Не удалось загрузить голоса. Проверьте подключение и ключ API.",
+  "speechCallIdle": "Завершить звонок при бездействии (мин)",
+  "speechCallIdleHint": "Учитывается только время ожидания вашей речи. При обнаружении голоса таймер сбрасывается.",
+  "speechCallEndIdle": "Звонок завершён из-за отсутствия разговора",
+  "speechCallType": "Написать сообщение",
+  "speechShowInput": "Показывать кнопку голосового ввода",
+  "speechShowCall": "Показывать кнопки голосового вызова",
+  "speechCallEngineUnavailable": "Выбранная модель распознавания речи ещё не готова. Проверьте её в настройках голоса или выберите другой способ распознавания.",
+  "speechCallVolumeGate": "Определять речь по громкости",
+  "speechCallVolumeGateHint": "Если звонок не реагирует на речь, со следующего звонка используйте громкость и паузы. В выбранную службу распознавания может попасть и фоновый шум.",
+  "speechCallMicSilenced": "Система приостановила запись"
 }

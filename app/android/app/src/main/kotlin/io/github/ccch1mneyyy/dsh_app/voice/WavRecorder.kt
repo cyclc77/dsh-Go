@@ -31,6 +31,7 @@ class WavRecorder(
     private val isCurrentCapture: () -> Boolean = { true },
     // 声纹录入要与通话同一条采集链（VOICE_COMMUNICATION+AEC/NS），否则嵌入漂移、本人被门禁误拦。
     private val communication: Boolean = false,
+    private val signal: MicrophoneSignal? = null,
 ) {
     private var record: AudioRecord? = null
     private val effects = mutableListOf<AudioEffect>()
@@ -98,7 +99,7 @@ class WavRecorder(
         var pcmTap: StreamingPcm.Tap? = null
         var captured = 0L
         while (running) {
-            val tap = StreamingPcm.current("dictation")
+            val tap = if (signal == null) StreamingPcm.current("dictation") else null
             val n = try {
                 r.read(chunk, 0, chunk.size)
             } catch (error: RuntimeException) {
@@ -112,6 +113,13 @@ class WavRecorder(
             }
             if (n == 0) continue
             val take = minOf(n.toLong(), limit - captured).toInt()
+            if (signal != null) {
+                // No PCM buffer, stream tap or level events during a local check.
+                signal.add(chunk, take)
+                captured += take
+                if (captured >= limit) break
+                continue
+            }
             bytes.clear()
             var sum = 0.0
             for (i in 0 until take) {
@@ -160,11 +168,20 @@ class WavRecorder(
         return ((db + 50) / 40).coerceIn(0.0, 1.0)
     }
 
+    private fun stopAndCheck() {
+        if (!stopCapture()) throw IOException("Microphone capture did not stop")
+        synchronized(captureState) { captureError }?.let { throw it }
+    }
+
+    fun finishCheck(): Map<String, Any> {
+        stopAndCheck()
+        return checkNotNull(signal).report(rate)
+    }
+
     /** Stops capturing and returns the WAV, or null when nothing was captured.
      * A failed or still-running capture cannot be returned as a finished recording. */
     fun finish(): ByteArray? {
-        if (!stopCapture()) throw IOException("Microphone capture did not stop")
-        synchronized(captureState) { captureError }?.let { throw it }
+        stopAndCheck()
         val raw = synchronized(pcm) { pcm.toByteArray() }
         if (raw.size < 2) return null
         if (rate == TARGET_RATE) return CallCapture.wav(raw)
@@ -251,4 +268,18 @@ class WavRecorder(
     private companion object {
         const val TARGET_RATE = 16000
     }
+}
+
+/** Only aggregate signal presence survives a read. Silence isn't proof of denied permission. */
+class MicrophoneSignal {
+    private var received = false
+    private var nonzero = false
+
+    fun add(samples: ShortArray, size: Int) {
+        if (size == 0) return
+        received = true
+        if (!nonzero) nonzero = (0 until size).any { samples[it] != 0.toShort() }
+    }
+
+    fun report(rate: Int) = mapOf("rate" to rate, "received" to received, "nonzero" to nonzero)
 }
